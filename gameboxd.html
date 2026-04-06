@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gameboxd</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0d0f12;
+      --surface:     #151820;
+      --surface2:    #1c2030;
+      --border:      #252b3b;
+      --accent:      #00c896;
+      --accent-dim:  #00c89622;
+      --accent2:     #ff6b35;
+      --text:        #e8eaf0;
+      --muted:       #6b7590;
+      --star:        #f5c842;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-size:15px; line-height:1.6; min-height:100vh; }
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:var(--bg); }
+    ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+    /* NAV */
+    nav {
+      position:sticky; top:0; z-index:100;
+      background:rgba(13,15,18,0.94); backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--border);
+      padding:0 clamp(16px,4vw,60px);
+      display:flex; align-items:center; gap:24px; height:56px;
+    }
+    .nav-logo { font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:2px; color:var(--accent); flex-shrink:0; cursor:pointer; user-select:none; }
+    .nav-logo span { color:var(--text); }
+    .nav-links { display:flex; gap:2px; }
+    .nav-link { color:var(--muted); font-size:13px; font-weight:500; padding:6px 12px; border-radius:6px; transition:color .2s,background .2s; cursor:pointer; user-select:none; }
+    .nav-link:hover { color:var(--text); background:var(--surface2); }
+    .nav-link.active { color:var(--accent); background:var(--accent-dim); }
+    .nav-right { margin-left:auto; display:flex; align-items:center; gap:10px; }
+    .search-bar { display:flex; align-items:center; gap:8px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:6px 12px; }
+    .search-bar input { background:none; border:none; color:var(--text); font-family:inherit; font-size:13px; width:200px; outline:none; }
+    .search-bar input::placeholder { color:var(--muted); }
+    .btn { display:inline-flex; align-items:center; gap:6px; border:none; border-radius:7px; font-family:inherit; font-weight:500; cursor:pointer; transition:all .2s; }
+    .btn-sm { padding:7px 14px; font-size:13px; }
+    .btn-md { padding:10px 22px; font-size:14px; }
+    .btn-ghost { background:transparent; color:var(--muted); }
+    .btn-ghost:hover { color:var(--text); background:var(--surface2); }
+    .btn-primary { background:var(--accent); color:#000; font-weight:600; }
+    .btn-primary:hover { background:#00dfa8; transform:translateY(-1px); box-shadow:0 4px 16px #00c89644; }
+    .btn-outline { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+    .btn-outline:hover { background:var(--accent-dim); }
+    .avatar { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#000; cursor:pointer; }
+
+    /* LAYOUT */
+    section { padding:clamp(24px,4vw,48px) clamp(16px,4vw,60px); }
+    .section-header { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:20px; }
+    .section-title { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:1.5px; }
+    .section-more { font-size:12px; color:var(--accent); cursor:pointer; }
+    .section-more:hover { text-decoration:underline; }
+    hr.divider { border:none; border-top:1px solid var(--border); }
+    .two-col { display:grid; grid-template-columns:1fr 320px; gap:28px; align-items:start; }
+    @media(max-width:900px){ .two-col { grid-template-columns:1fr; } }
+
+    /* STARS */
+    .stars { display:flex; gap:2px; }
+    .star { color:var(--star); }
+    .star.empty { color:#2a2f3e; }
+
+    /* CHIP */
+    .chip { padding:5px 13px; border-radius:20px; font-size:12px; font-weight:500; border:1px solid var(--border); color:var(--muted); cursor:pointer; transition:all .15s; }
+    .chip:hover,.chip.active { border-color:var(--accent); color:var(--accent); background:var(--accent-dim); }
+    .genre-chips { display:flex; gap:8px; flex-wrap:wrap; }
+
+    /* GAME CARD */
+    .game-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:14px; }
+    .game-card { position:relative; border-radius:10px; overflow:hidden; background:var(--surface); transition:transform .25s,box-shadow .25s; cursor:pointer; }
+    .game-card:hover { transform:translateY(-5px); box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 0 1px var(--border); }
+    .game-poster { width:100%; aspect-ratio:3/4; background:var(--surface2); display:flex; align-items:center; justify-content:center; position:relative; }
+    .game-poster-inner { display:flex; flex-direction:column; align-items:center; gap:8px; }
+    .game-poster-icon { font-size:36px; opacity:.35; }
+    .game-poster-label { font-size:10px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
+    .game-card-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 55%); opacity:0; transition:opacity .25s; display:flex; flex-direction:column; justify-content:flex-end; padding:12px; }
+    .game-card:hover .game-card-overlay { opacity:1; }
+    .card-actions { display:flex; gap:6px; margin-bottom:8px; }
+    .icon-btn { width:30px; height:30px; border-radius:6px; border:1px solid rgba(255,255,255,.15); background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer; transition:all .15s; color:var(--text); }
+    .icon-btn:hover { background:var(--accent); border-color:var(--accent); color:#000; }
+    .game-info { padding:10px 10px 12px; }
+    .game-title { font-size:13px; font-weight:600; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .game-meta { font-size:11px; color:var(--muted); margin-top:3px; }
+    .game-badge { position:absolute; top:8px; right:8px; font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:3px 6px; border-radius:4px; }
+    .badge-new { background:var(--accent); color:#000; }
+    .badge-hot { background:var(--accent2); color:#fff; }
+    .badge-log { background:#8b5cf6; color:#fff; }
+
+    /* WIDGET */
+    .widget { background:var(--surface); border-radius:12px; padding:18px; border:1px solid var(--border); }
+    .widget-title { font-family:'Bebas Neue',sans-serif; font-size:15px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+
+    /* HOME */
+    .hero { position:relative; overflow:hidden; padding:clamp(60px,10vw,110px) clamp(16px,4vw,60px) clamp(48px,8vw,80px); display:flex; align-items:flex-end; min-height:480px; }
+    .hero-bg { position:absolute; inset:0; background:linear-gradient(135deg,#0f1a2e 0%,#0d1320 40%,#12090d 100%); }
+    .hero-bg::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 70% 60% at 70% 40%,#00c89614 0%,transparent 60%),radial-gradient(ellipse 40% 50% at 20% 80%,#ff6b3510 0%,transparent 50%); }
+    .hero-bg::after { content:''; position:absolute; inset:0; background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+    .hero-content { position:relative; z-index:1; max-width:680px; }
+    .hero-eyebrow { font-size:11px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--accent); margin-bottom:14px; }
+    .hero-title { font-family:'DM Serif Display',serif; font-size:clamp(38px,6vw,68px); line-height:1.05; margin-bottom:18px; }
+    .hero-title em { font-style:italic; color:var(--accent); }
+    .hero-sub { color:var(--muted); font-size:16px; max-width:480px; margin-bottom:32px; }
+    .hero-cta { display:flex; gap:12px; flex-wrap:wrap; }
+    .hero-stats { position:absolute; right:clamp(16px,4vw,60px); bottom:clamp(48px,8vw,80px); display:flex; gap:32px; z-index:1; }
+    .stat { text-align:center; }
+    .stat-num { font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--accent); line-height:1; }
+    .stat-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+    .featured-scroll { display:flex; gap:16px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
+    .featured-scroll::-webkit-scrollbar { display:none; }
+    .feat-card { flex-shrink:0; width:250px; border-radius:12px; overflow:hidden; background:var(--surface); cursor:pointer; transition:transform .25s; }
+    .feat-card:hover { transform:translateY(-4px); }
+    .feat-art { height:140px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:44px; position:relative; }
+    .feat-art-grad { position:absolute; inset:0; background:linear-gradient(135deg,var(--accent-dim),transparent); }
+    .feat-body { padding:14px; }
+    .feat-tag { font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
+    .feat-title { font-family:'DM Serif Display',serif; font-size:16px; line-height:1.25; margin-bottom:6px; }
+    .feat-desc { font-size:12px; color:var(--muted); line-height:1.5; }
+    .activity-feed { display:flex; flex-direction:column; }
+    .act-item { display:flex; align-items:flex-start; gap:14px; padding:14px 16px; background:var(--surface); border-bottom:1px solid var(--border); cursor:pointer; transition:background .15s; }
+    .act-item:first-child { border-radius:10px 10px 0 0; }
+    .act-item:last-child { border-radius:0 0 10px 10px; border-bottom:none; }
+    .act-item:hover { background:var(--surface2); }
+    .act-avatar { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#000; flex-shrink:0; }
+    .act-thumb { width:36px; height:48px; border-radius:5px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:18px; opacity:.6; flex-shrink:0; }
+    .act-text { font-size:13px; line-height:1.45; }
+    .act-text strong { color:var(--text); }
+    .act-game { color:var(--accent); }
+    .act-time { font-size:11px; color:var(--muted); margin-top:4px; }
+    .ranked-list { display:flex; flex-direction:column; gap:8px; }
+    .rank-item { display:flex; align-items:center; gap:12px; padding:10px 12px; background:var(--surface); border-radius:10px; cursor:pointer; border:1px solid var(--border); transition:border-color .2s; }
+    .rank-item:hover { border-color:var(--accent); }
+    .rank-num { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--muted); min-width:24px; text-align:center; }
+    .rank-thumb { width:36px; height:48px; border-radius:5px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:20px; opacity:.7; }
+    .rank-info { flex:1; }
+    .rank-title { font-size:13px; font-weight:600; }
+    .rank-sub { font-size:11px; color:var(--muted); }
+    .rank-rating { font-size:13px; font-weight:600; color:var(--star); }
+    .profile-mini { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .pmini-avatar { width:50px; height:50px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#0090ff); display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700; color:#000; }
+    .pmini-name { font-weight:600; }
+    .pmini-handle { font-size:12px; color:var(--muted); }
+    .pstats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; }
+    .pstat-num { font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--accent); line-height:1; }
+    .pstat-label { font-size:10px; color:var(--muted); text-transform:uppercase; }
+
+    /* FILMS */
+    .browse-bar { background:var(--surface); border-bottom:1px solid var(--border); padding:11px clamp(16px,4vw,60px); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .browse-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); flex-shrink:0; }
+    .browse-select { background:var(--surface2); border:1px solid var(--border); color:var(--text); font-family:inherit; font-size:12px; padding:6px 10px; border-radius:6px; cursor:pointer; outline:none; }
+    .browse-select:hover { border-color:var(--accent); }
+    .bsearch { display:flex; align-items:center; gap:8px; background:var(--surface2); border:1px solid var(--border); border-radius:7px; padding:6px 12px; margin-left:auto; }
+    .bsearch input { background:none; border:none; color:var(--text); font-family:inherit; font-size:13px; width:180px; outline:none; }
+    .bsearch input::placeholder { color:var(--muted); }
+    .films-big-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+    @media(max-width:800px){ .films-big-grid { grid-template-columns:repeat(2,1fr); } }
+    .films-big-card { border-radius:10px; overflow:hidden; background:var(--surface); cursor:pointer; transition:transform .25s; position:relative; }
+    .films-big-card:hover { transform:translateY(-4px); }
+    .films-big-art { aspect-ratio:3/4; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:56px; position:relative; }
+    .films-big-grad { position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.88) 0%,transparent 55%); }
+    .films-big-info { position:absolute; bottom:0; left:0; right:0; padding:14px; }
+    .films-big-title { font-weight:700; font-size:14px; line-height:1.2; }
+    .films-big-meta { font-size:11px; color:rgba(255,255,255,.55); margin-top:3px; }
+    .films-big-stats { display:flex; gap:10px; margin-top:5px; font-size:11px; color:rgba(255,255,255,.45); }
+    .mini-strip { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+    .mini-strip::-webkit-scrollbar { display:none; }
+    .mini-card { flex-shrink:0; width:52px; border-radius:5px; overflow:hidden; background:var(--surface2); cursor:pointer; transition:transform .2s; }
+    .mini-card:hover { transform:scale(1.08); }
+    .mini-art { aspect-ratio:3/4; display:flex; align-items:center; justify-content:center; font-size:20px; opacity:.55; }
+    .review-card { background:var(--surface); border-radius:12px; border:1px solid var(--border); padding:16px; display:flex; gap:14px; cursor:pointer; transition:border-color .2s; }
+    .review-card:hover { border-color:var(--accent); }
+    .rev-thumb { width:54px; height:70px; border-radius:6px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:26px; flex-shrink:0; opacity:.7; }
+    .rev-game { font-size:15px; font-weight:700; }
+    .rev-year { font-size:12px; color:var(--muted); margin-left:7px; }
+    .rev-author { display:flex; align-items:center; gap:8px; margin:5px 0; }
+    .rev-avatar { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:#000; }
+    .rev-username { font-size:13px; font-weight:600; }
+    .rev-text { font-size:13px; color:var(--muted); line-height:1.55; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .rev-likes { font-size:12px; color:var(--muted); margin-top:7px; }
+    .rev-likes span { color:var(--accent); }
+    .crew-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+    .crew-tile { background:var(--surface2); border-radius:5px; aspect-ratio:3/4; display:flex; align-items:center; justify-content:center; font-size:20px; opacity:.5; cursor:pointer; transition:opacity .2s; }
+    .crew-tile:hover { opacity:1; }
+
+    /* LISTS */
+    .page-banner { background:linear-gradient(180deg,var(--surface2) 0%,var(--bg) 100%); border-bottom:1px solid var(--border); padding:40px clamp(16px,4vw,60px) 28px; text-align:center; }
+    .page-banner-title { font-family:'DM Serif Display',serif; font-size:clamp(22px,4vw,36px); margin-bottom:8px; }
+    .page-banner-sub { color:var(--muted); font-size:15px; max-width:520px; margin:0 auto 20px; }
+    .list-feat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    @media(max-width:800px){ .list-feat-grid { grid-template-columns:1fr; } }
+    .list-feat-card { background:var(--surface); border-radius:12px; border:1px solid var(--border); overflow:hidden; cursor:pointer; transition:border-color .2s,transform .2s; }
+    .list-feat-card:hover { border-color:var(--accent); transform:translateY(-3px); }
+    .list-feat-art { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; background:var(--surface2); height:120px; overflow:hidden; }
+    .list-art-tile { background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:28px; opacity:.45; }
+    .list-feat-body { padding:13px; }
+    .list-feat-title { font-size:15px; font-weight:700; margin-bottom:4px; }
+    .list-feat-creator { font-size:12px; color:var(--accent); }
+    .list-feat-meta { font-size:11px; color:var(--muted); margin-top:6px; display:flex; gap:12px; }
+    .list-pop-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    @media(max-width:800px){ .list-pop-grid { grid-template-columns:1fr; } }
+    .list-pop-card { background:var(--surface); border-radius:12px; border:1px solid var(--border); overflow:hidden; cursor:pointer; transition:border-color .2s,transform .2s; }
+    .list-pop-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+    .list-pop-art { display:grid; grid-template-columns:repeat(3,1fr); height:130px; }
+    .list-pop-tile { background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:34px; opacity:.4; }
+    .list-pop-body { padding:13px; }
+    .list-pop-title { font-size:14px; font-weight:700; margin-bottom:3px; }
+    .list-pop-creator { font-size:11px; color:var(--accent); }
+    .list-pop-meta { font-size:11px; color:var(--muted); margin-top:5px; display:flex; gap:10px; }
+    .rll { display:flex; flex-direction:column; }
+    .rll-row { display:flex; align-items:center; gap:12px; padding:13px 15px; background:var(--surface); border-bottom:1px solid var(--border); cursor:pointer; transition:background .15s; }
+    .rll-row:first-child { border-radius:10px 10px 0 0; }
+    .rll-row:last-child { border-radius:0 0 10px 10px; border-bottom:none; }
+    .rll-row:hover { background:var(--surface2); }
+    .rll-thumbs { display:flex; gap:2px; flex-shrink:0; }
+    .rll-thumb { width:34px; height:45px; border-radius:4px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:14px; opacity:.55; }
+    .rll-title { font-size:14px; font-weight:600; }
+    .rll-creator { font-size:11px; color:var(--accent); margin-top:2px; }
+    .rll-desc { font-size:12px; color:var(--muted); margin-top:2px; }
+    .rll-meta { font-size:11px; color:var(--muted); margin-left:auto; flex-shrink:0; }
+
+    /* MEMBERS */
+    .mem-feat-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:18px; }
+    @media(max-width:900px){ .mem-feat-grid { grid-template-columns:repeat(3,1fr); } }
+    .mem-card { text-align:center; cursor:pointer; }
+    .mem-av-wrap { position:relative; display:inline-block; margin-bottom:10px; }
+    .mem-av { width:88px; height:88px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; border:3px solid var(--border); transition:border-color .2s; margin:0 auto; }
+    .mem-card:hover .mem-av { border-color:var(--accent); }
+    .mem-follow { position:absolute; bottom:2px; right:2px; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#000; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; border:2px solid var(--bg); cursor:pointer; }
+    .mem-name { font-size:14px; font-weight:600; margin-bottom:2px; }
+    .mem-stats { font-size:11px; color:var(--muted); }
+    .mem-recent { display:flex; gap:3px; margin-top:8px; justify-content:center; }
+    .mem-rt { width:30px; height:40px; border-radius:3px; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:13px; opacity:.5; }
+    .mlt { display:flex; flex-direction:column; }
+    .mlt-row { display:flex; align-items:center; gap:12px; padding:11px 15px; background:var(--surface); border-bottom:1px solid var(--border); cursor:pointer; transition:background .15s; }
+    .mlt-row:first-child { border-radius:10px 10px 0 0; }
+    .mlt-row:last-child { border-radius:0 0 10px 10px; border-bottom:none; }
+    .mlt-row:hover { background:var(--surface2); }
+    .mlt-av { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
+    .mlt-name { font-size:14px; font-weight:600; }
+    .mlt-sub { font-size:11px; color:var(--muted); }
+    .mlt-stat { display:flex; align-items:center; gap:4px; font-size:12px; color:var(--muted); min-width:50px; }
+    .mlt-add { width:28px; height:28px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--accent); cursor:pointer; transition:all .15s; }
+    .mlt-add:hover { background:var(--accent); color:#000; }
+    .hq-grid { display:flex; flex-wrap:wrap; gap:6px; }
+    .hq-av { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; cursor:pointer; transition:transform .2s; }
+    .hq-av:hover { transform:scale(1.12); }
+
+    /* JOURNAL */
+    .uc-wrap { min-height:62vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:60px 20px; }
+    .uc-icon { font-size:72px; margin-bottom:22px; opacity:.55; }
+    .uc-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(40px,7vw,72px); letter-spacing:4px; margin-bottom:12px; }
+    .uc-sub { color:var(--muted); font-size:16px; max-width:400px; margin:0 auto 28px; line-height:1.6; }
+    .uc-bar { width:180px; height:4px; background:var(--surface2); border-radius:2px; margin:0 auto; overflow:hidden; }
+    .uc-fill { height:100%; width:38%; background:var(--accent); border-radius:2px; animation:pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:.35} 50%{opacity:1} }
+
+    /* FOOTER */
+    footer { border-top:1px solid var(--border); padding:26px clamp(16px,4vw,60px); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; }
+    .footer-logo { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--accent); letter-spacing:2px; }
+    .footer-links { display:flex; gap:16px; flex-wrap:wrap; }
+    .footer-link { font-size:12px; color:var(--muted); cursor:pointer; }
+    .footer-link:hover { color:var(--text); }
+    .footer-copy { font-size:12px; color:var(--muted); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up   { animation:fadeUp .5s ease both; }
+    .fade-up-1 { animation-delay:.06s; }
+    .fade-up-2 { animation-delay:.13s; }
+    .fade-up-3 { animation-delay:.21s; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+  const { useState } = React;
+
+  /* ── DATA ── */
+  const GAMES = [
+    { id:1,  title:"Game Title One",   year:2024, genre:"Action RPG", platform:"PC",     rating:4.5, emoji:"🗡️",  badge:"new" },
+    { id:2,  title:"Game Title Two",   year:2023, genre:"Horror",     platform:"PS5",    rating:4.2, emoji:"👾",  badge:"hot" },
+    { id:3,  title:"Game Title Three", year:2024, genre:"Platformer", platform:"Switch", rating:3.8, emoji:"🎮",  badge:null  },
+    { id:4,  title:"Game Title Four",  year:2022, genre:"Strategy",   platform:"PC",     rating:4.7, emoji:"♟️",  badge:"log" },
+    { id:5,  title:"Game Title Five",  year:2024, genre:"Shooter",    platform:"Xbox",   rating:4.0, emoji:"🔫",  badge:"new" },
+    { id:6,  title:"Game Title Six",   year:2023, genre:"Indie",      platform:"PC",     rating:4.9, emoji:"🌿",  badge:null  },
+    { id:7,  title:"Game Title Seven", year:2021, genre:"Souls-like", platform:"PS5",    rating:4.8, emoji:"💀",  badge:null  },
+    { id:8,  title:"Game Title Eight", year:2024, genre:"Puzzle",     platform:"Switch", rating:3.5, emoji:"🧩",  badge:"hot" },
+    { id:9,  title:"Game Title Nine",  year:2023, genre:"JRPG",       platform:"PS5",    rating:4.6, emoji:"✨",  badge:null  },
+    { id:10, title:"Game Title Ten",   year:2024, genre:"Simulation", platform:"PC",     rating:4.1, emoji:"🏡",  badge:"new" },
+  ];
+  const GENRES = ["All","Action RPG","Horror","Indie","Souls-like","JRPG","Shooter","Strategy","Platformer","Puzzle","Simulation"];
+  const ACTIVITY = [
+    { id:1, user:"raiinstar",  initials:"RS", color:"#00c896", game:"Game Title Six",   action:"logged and rated", rating:5,    time:"2m ago"  },
+    { id:2, user:"larytheeagle",  initials:"LE", color:"#8b5cf6", game:"Game Title Two",   action:"added to wishlist",rating:null, time:"8m ago"  },
+    { id:3, user:"Spartan",  initials:"SP", color:"#ff6b35", game:"Game Title Seven", action:"logged and rated", rating:4,    time:"15m ago" },
+    { id:4, user:"Paco", initials:"PA", color:"#0090ff", game:"Game Title Nine",  action:"is playing",       rating:null, time:"1h ago"  },
+    { id:5, user:"Debt", initials:"DE", color:"#f5c842", game:"Game Title Four",  action:"logged and rated", rating:5,    time:"2h ago"  },
+  ];
+  const POPULAR = [
+    { id:1, title:"Game Title Seven", genre:"Souls-like", rating:4.8, emoji:"💀", reviews:"14.2k" },
+    { id:2, title:"Game Title Six",   genre:"Indie",      rating:4.9, emoji:"🌿", reviews:"9.8k"  },
+    { id:3, title:"Game Title Nine",  genre:"JRPG",       rating:4.6, emoji:"✨", reviews:"22.1k" },
+    { id:4, title:"Game Title Four",  genre:"Strategy",   rating:4.7, emoji:"♟️", reviews:"6.4k"  },
+    { id:5, title:"Game Title One",   genre:"Action RPG", rating:4.5, emoji:"🗡️", reviews:"18.3k" },
+  ];
+  const FEATURED_HOME = [
+    { id:1, tag:"Staff Pick",     title:"Our Game of the Month",    desc:"A haunting open world that redefines the genre.", emoji:"🌌" },
+    { id:2, tag:"New Release",    title:"Just Dropped This Week",   desc:"The most anticipated launch of the year is here.",emoji:"🚀" },
+    { id:3, tag:"Hidden Gem",     title:"Indie You Missed in 2023", desc:"Small studio, massive heart. Flew under the radar.",emoji:"💎" },
+    { id:4, tag:"Community List", title:"Top Couch Co-op Games",    desc:"Community voted best games to play with a friend.", emoji:"🛋️" },
+  ];
+  const REVIEWS_DATA = [
+    { id:1, game:"Game Title Seven", year:2021, emoji:"💀", user:"SplayPanda",   initials:"SP", color:"#00c896", rating:5, text:"Peak game!", likes:"2,341" },
+    { id:2, game:"Game Title Six",   year:2023, emoji:"🌿", user:"raiinstar", initials:"RS", color:"#8b5cf6", rating:5, text:"Lowk top 3 game of all time ngl", likes:"1,892" },
+    { id:3, game:"Game Title Nine",  year:2023, emoji:"✨", user:"Spider-Man",  initials:"SM", color:"#ff6b35", rating:4, text:"New peronality unlocked.", likes:"987" },
+  ];
+  const LISTS_DATA = [
+    { id:1, title:"Top 500 Games of All Time",       creator:"Official Lists",  emoji:["💀","🌿","✨","🗡️"], count:500, likes:"263K", comments:"32K" },
+    { id:2, title:"Games Everyone Should Play Once", creator:"Community",       emoji:["🎮","👾","🔫","♟️"], count:200, likes:"378K", comments:"1.7K" },
+    { id:3, title:"Best Open World Starter Pack",    creator:"Gameboxd",        emoji:["🌌","🏡","🛋️","💎"], count:20,  likes:"997",  comments:"7"   },
+    { id:4, title:"Essential Horror Games",          creator:"HorrorNerd",      emoji:["👾","💀","🧩","🔫"], count:80,  likes:"45K",  comments:"890" },
+    { id:5, title:"Couch Co-op Hall of Fame",        creator:"CoopKing",        emoji:["🛋️","🎮","✨","🌿"], count:35,  likes:"12K",  comments:"340" },
+    { id:6, title:"Hidden Gems You Missed",          creator:"DiscoverDaily",   emoji:["💎","🌿","♟️","🏡"], count:120, likes:"89K",  comments:"2.1K"},
+  ];
+  const LIKED_LISTS = [
+    { id:1, title:"Cozy Game Mega-list",        creator:"CozyGamer",    emoji:["🏡","🌿","🎮"], count:48,  likes:"75K",  desc:"Games that are slightly off."          },
+    { id:2, title:"Soulsborne Ranked",          creator:"SoulsPurist",  emoji:["💀","⚔️","🔥"], count:12,  likes:"31K",  desc:"Every FromSoft game ranked, argued over."},
+    { id:3, title:"Best Soundtracks in Gaming", creator:"AudiophileAJ", emoji:["🎵","✨","🎮"], count:64,  likes:"54K",  desc:"Games where music IS the experience."  },
+    { id:4, title:"Games That Made Me Cry",     creator:"EmotionalGamer",emoji:["😭","🌿","✨"],count:22,  likes:"103K", desc:"Warning: have tissues ready."          },
+  ];
+  const MEMBERS_F = [
+    { id:1, name:"SplayPanda",  initials:"SP", color:"#00c896", bg:"#003d2e", games:795,  reviews:185,  recent:["🗡️","🌿","💀","🎮","✨"] },
+    { id:2, name:"raiinstar",    initials:"RS", color:"#8b5cf6", bg:"#2d1b4e", games:507,  reviews:159,  recent:["👾","♟️","🔫","🧩","🏡"] },
+    { id:3, name:"larytheeagle", initials:"LE", color:"#ff6b35", bg:"#3d1a08", games:1200, reviews:818,  recent:["💀","✨","🌿","🎮","🔫"] },
+    { id:4, name:"That_GUY",   initials:"TG", color:"#0090ff", bg:"#001a3d", games:1800, reviews:1400, recent:["🗡️","👾","♟️","💀","🌿"] },
+    { id:5, name:"Debt",    initials:"DE", color:"#f5c842", bg:"#3d2e00", games:2400, reviews:1300, recent:["🎮","✨","🏡","💎","🔫"] },
+  ];
+  const MEMBERS_P = [
+    { id:1, name:"Storm",  initials:"ST", color:"#e05252", bg:"#3d0a0a", games:728,  reviews:801,  recent:["💀","🌿","✨","🎮","👾"] },
+    { id:2, name:"Paco",    initials:"PA", color:"#00c896", bg:"#003d2e", games:1500, reviews:1300, recent:["🗡️","♟️","🔫","🧩","🏡"] },
+    { id:3, name:"Spartan", initials:"SP", color:"#8b5cf6", bg:"#2d1b4e", games:225,  reviews:161,  recent:["💀","✨","🌿","🎮","🔫"] },
+    { id:4, name:"DanTDM",    initials:"TDM", color:"#0090ff", bg:"#001a3d", games:2500, reviews:1600, recent:["🗡️","👾","♟️","💀","🌿"] },
+    { id:5, name:"Red",      initials:"RE", color:"#f5c842", bg:"#3d2e00", games:5100, reviews:2400, recent:["🎮","✨","🏡","💎","🔫"] },
+  ];
+  const MEMBER_ROWS = [
+    { id:1, name:"Ethan",  color:"#00c896", games:2004, lists:44, likes:257, reviews:"1,165" },
+    { id:2, name:"Brendan",   color:"#8b5cf6", games:1004, lists:0,  likes:6,   reviews:"33"    },
+    { id:3, name:"Lucas",      color:"#ff6b35", games:1805, lists:2,  likes:848, reviews:"226"   },
+    { id:4, name:"Hilbert",          color:"#0090ff", games:1231, lists:9,  likes:937, reviews:"322"   },
+    { id:5, name:"Calem",  color:"#f5c842", games:890,  lists:15, likes:421, reviews:"178"   },
+  ];
+
+  /* ── SHARED COMPONENTS ── */
+  function Stars({ rating, size=13 }) {
+    const full=Math.floor(rating), half=rating%1>=0.5, empty=5-full-(half?1:0);
+    return (
+      <div className="stars">
+        {Array(full).fill(0).map((_,i)=><span key={`f${i}`} className="star" style={{fontSize:size}}>★</span>)}
+        {half && <span className="star" style={{fontSize:size}}>½</span>}
+        {Array(empty).fill(0).map((_,i)=><span key={`e${i}`} className="star empty" style={{fontSize:size}}>★</span>)}
+      </div>
+    );
+  }
+
+  function GameCard({ game }) {
+    const [liked,setLiked]=useState(false);
+    const badgeClass = game.badge==='hot'?'badge-hot':game.badge==='log'?'badge-log':'badge-new';
+    return (
+      <div className="game-card">
+        <div className="game-poster">
+          <div className="game-poster-inner">
+            <span className="game-poster-icon">{game.emoji}</span>
+            <span className="game-poster-label">Cover Art</span>
+          </div>
+        </div>
+        {game.badge && <span className={`game-badge ${badgeClass}`}>{game.badge==='hot'?'🔥 Hot':game.badge==='log'?'Logged':'New'}</span>}
+        <div className="game-card-overlay">
+          <div className="card-actions">
+            <div className="icon-btn">✓</div>
+            <div className="icon-btn">+</div>
+            <div className="icon-btn" onClick={()=>setLiked(!liked)}>{liked?'♥':'♡'}</div>
+          </div>
+          <Stars rating={game.rating} size={11}/>
+        </div>
+        <div className="game-info">
+          <div className="game-title">{game.title}</div>
+          <div className="game-meta">{game.year} · {game.genre}</div>
+        </div>
+      </div>
+    );
+  }
+
+  function CrewPicksWidget() {
+    return (
+      <div className="widget">
+        <div className="widget-title">Crew Picks</div>
+        <div className="crew-grid">
+          {GAMES.slice(0,9).map(g=><div key={g.id} className="crew-tile">{g.emoji}</div>)}
+        </div>
+      </div>
+    );
+  }
+
+  function MemberCardComp({ m }) {
+    return (
+      <div className="mem-card">
+        <div className="mem-av-wrap">
+          <div className="mem-av" style={{background:m.bg,border:`3px solid ${m.color}`,color:m.color}}>{m.initials}</div>
+          <div className="mem-follow">+</div>
+        </div>
+        <div className="mem-name">{m.name}</div>
+        <div className="mem-stats">{m.games.toLocaleString()} games · {m.reviews.toLocaleString()} reviews</div>
+        <div className="mem-recent">{m.recent.map((e,i)=><div key={i} className="mem-rt">{e}</div>)}</div>
+      </div>
+    );
+  }
+
+  function Footer() {
+    return (
+      <footer>
+        <div className="footer-logo">GAMEBOXD</div>
+        <div className="footer-links">
+          {[""].map(l=>(
+            <span key={l} className="footer-link">{l}</span>
+          ))}
+        </div>
+        <div className="footer-copy">© 2026 Gameboxd</div>
+      </footer>
+    );
+  }
+
+  /* ── HOME PAGE ── */
+  function HomePage() {
+    const [activeGenre,setActiveGenre]=useState("All");
+    const filtered=activeGenre==="All"?GAMES:GAMES.filter(g=>g.genre===activeGenre);
+    return (<>
+      <div className="hero">
+        <div className="hero-bg"/>
+        <div className="hero-content">
+          <div className="hero-eyebrow fade-up">Track · Rate · Discover</div>
+          <h1 className="hero-title fade-up fade-up-1">GAME<br/><em>BOXD</em></h1>
+          <p className="hero-sub fade-up fade-up-2">Log every game you play, rate and review them, share lists, and discover what friends are playing — all in one place.</p>
+          <div className="hero-cta fade-up fade-up-3">
+            <button className="btn btn-md btn-primary">Get started — it's free</button>
+            <button className="btn btn-md btn-outline">Explore games</button>
+          </div>
+        </div>
+        <div className="hero-stats">
+          <div className="stat"><div className="stat-num">2.4M</div><div className="stat-label">Games logged</div></div>
+          <div className="stat"><div className="stat-num">180K</div><div className="stat-label">Members</div></div>
+          <div className="stat"><div className="stat-num">940K</div><div className="stat-label">Reviews</div></div>
+        </div>
+      </div>
+
+      <section>
+        <div className="section-header"><div className="section-title">From the Community</div><span className="section-more">Browse all →</span></div>
+        <div className="featured-scroll">
+          {FEATURED_HOME.map(f=>(
+            <div key={f.id} className="feat-card">
+              <div className="feat-art"><span style={{opacity:.25}}>{f.emoji}</span><div className="feat-art-grad"/></div>
+              <div className="feat-body">
+                <div className="feat-tag">{f.tag}</div>
+                <div className="feat-title">{f.title}</div>
+                <div className="feat-desc">{f.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <hr className="divider"/>
+
+      <section>
+        <div className="two-col">
+          <div>
+            <div className="section-header"><div className="section-title">Popular Games</div><span className="section-more">All games →</span></div>
+            <div className="genre-chips" style={{marginBottom:18}}>
+              {GENRES.map(g=><span key={g} className={`chip ${activeGenre===g?'active':''}`} onClick={()=>setActiveGenre(g)}>{g}</span>)}
+            </div>
+            <div className="game-grid">
+              {filtered.map(g=><GameCard key={g.id} game={g}/>)}
+            </div>
+            {filtered.length===0 && <div style={{color:'var(--muted)',textAlign:'center',padding:'40px 0'}}>No games for this genre yet.</div>}
+          </div>
+          <div style={{display:'flex',flexDirection:'column',gap:16}}>
+            <div className="widget">
+              <div className="widget-title">Your Profile</div>
+              <div className="profile-mini">
+                <div className="pmini-avatar">YO</div>
+                <div><div className="pmini-name">Your Name</div><div className="pmini-handle">@yourhandle</div></div>
+              </div>
+              <div className="pstats">
+                <div><div className="pstat-num">0</div><div className="pstat-label">Logged</div></div>
+                <div><div className="pstat-num">0</div><div className="pstat-label">Reviews</div></div>
+                <div><div className="pstat-num">0</div><div className="pstat-label">Lists</div></div>
+              </div>
+              <button className="btn btn-sm btn-primary" style={{width:'100%',marginTop:14,justifyContent:'center'}}>Log your first game</button>
+            </div>
+            <div className="widget">
+              <div className="widget-title">Popular This Week</div>
+              <div className="ranked-list">
+                {POPULAR.map((g,i)=>(
+                  <div key={g.id} className="rank-item">
+                    <div className="rank-num">{String(i+1).padStart(2,'0')}</div>
+                    <div className="rank-thumb">{g.emoji}</div>
+                    <div className="rank-info"><div className="rank-title">{g.title}</div><div className="rank-sub">{g.genre} · {g.reviews} reviews</div></div>
+                    <div className="rank-rating">★ {g.rating}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr className="divider"/>
+
+      <section>
+        <div className="section-header"><div className="section-title">Friend Activity</div><span className="section-more">View all →</span></div>
+        <div className="activity-feed">
+          {ACTIVITY.map(a=>{
+            const emoji=GAMES.find(g=>g.title===a.game)?.emoji??"🎮";
+            return (
+              <div key={a.id} className="act-item">
+                <div className="act-avatar" style={{background:a.color}}>{a.initials}</div>
+                <div className="act-thumb">{emoji}</div>
+                <div style={{flex:1}}>
+                  <div className="act-text"><strong>{a.user}</strong> {a.action} <span className="act-game">{a.game}</span></div>
+                  {a.rating && <Stars rating={a.rating} size={12}/>}
+                  <div className="act-time">{a.time}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section>
+        <div className="section-header"><div className="section-title">New to Gameboxd</div><span className="section-more">See all →</span></div>
+        <div className="game-grid">
+          {GAMES.filter(g=>g.badge==='new').concat(GAMES.slice(0,4)).slice(0,6).map(g=><GameCard key={g.id} game={g}/>)}
+        </div>
+      </section>
+    </>);
+  }
+
+  /* ── FILMS PAGE ── */
+  function FilmsPage() {
+    const [activeGenre,setActiveGenre]=useState("All");
+    const filtered=activeGenre==="All"?GAMES:GAMES.filter(g=>g.genre===activeGenre);
+    return (<>
+      <div className="browse-bar">
+        <span className="browse-label">Browse by</span>
+        <select className="browse-select"><option>Year</option>{[2024,2023,2022,2021,2020,2019,2018,2017,2016,2015,2013,2012,2011,2010,2009,2008,2007,2006,2005,2004,2003,2002,2001,2000,1999,1998,1997,1996,1995,1994,1993,1992,1991,1990].map(y=><option key={y}>{y}</option>)}</select>
+        <select className="browse-select"><option>Rating</option><option>5 Stars</option><option>4 Stars</option><option>3 Stars</option><option>2 Stars</option><option>1 Star</option></select>
+        <select className="browse-select"><option>Popular</option><option>Most Played</option><option>Most Reviewed</option></select>
+        <select className="browse-select"><option>Genre</option>{GENRES.filter(g=>g!=="All").map(g=><option key={g}>{g}</option>)}</select>
+        <select className="browse-select"><option>Platform</option><option>PC</option><option>PS5</option><option>Xbox</option><option>Switch</option></select>
+        <div className="bsearch"><span style={{color:'var(--muted)',fontSize:13}}>🔍</span><input placeholder="Find a game…"/></div>
+      </div>
+
+      <section>
+        <div className="section-header"><div className="section-title">Popular Games This Week</div><span className="section-more">More →</span></div>
+        <div className="films-big-grid">
+          {GAMES.slice(0,4).map(g=>(
+            <div key={g.id} className="films-big-card">
+              <div className="films-big-art">
+                <span style={{opacity:.28}}>{g.emoji}</span>
+                <div className="films-big-grad"/>
+                <div className="films-big-info">
+                  <div className="films-big-title">{g.title}</div>
+                  <div className="films-big-meta">{g.year} · {g.genre}</div>
+                  <div className="films-big-stats">
+                    <span>👁 {(Math.random()*1.5+0.5).toFixed(1)}M</span>
+                    <span>★ {g.rating}</span>
+                    <span>♥ {Math.floor(Math.random()*100+30)}K</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section style={{paddingTop:0}}>
+        <div className="section-header">
+          <div className="section-title">Just Reviewed</div>
+          <span style={{fontSize:12,color:'var(--muted)'}}>3,500,736,015 games logged</span>
+        </div>
+        <div className="mini-strip">
+          {[...GAMES,...GAMES,...GAMES].map((g,i)=>(
+            <div key={i} className="mini-card"><div className="mini-art">{g.emoji}</div></div>
+          ))}
+        </div>
+      </section>
+
+      <hr className="divider"/>
+
+      <section>
+        <div className="two-col">
+          <div>
+            <div className="section-header"><div className="section-title">Popular Reviews This Week</div><span className="section-more">More →</span></div>
+            <div style={{display:'flex',flexDirection:'column',gap:12}}>
+              {REVIEWS_DATA.map(r=>(
+                <div key={r.id} className="review-card">
+                  <div className="rev-thumb">{r.emoji}</div>
+                  <div style={{flex:1}}>
+                    <div style={{display:'flex',alignItems:'baseline',gap:4}}>
+                      <span className="rev-game">{r.game}</span>
+                      <span className="rev-year">{r.year}</span>
+                    </div>
+                    <div className="rev-author">
+                      <div className="rev-avatar" style={{background:r.color}}>{r.initials}</div>
+                      <span className="rev-username">{r.user}</span>
+                      <Stars rating={r.rating} size={11}/>
+                    </div>
+                    <div className="rev-text">{r.text}</div>
+                    <div className="rev-likes">♥ Like review <span>{r.likes} likes</span></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{display:'flex',flexDirection:'column',gap:16}}>
+            <CrewPicksWidget/>
+            <div className="widget">
+              <div className="widget-title">Top Reviewers</div>
+              <div style={{display:'flex',flexDirection:'column',gap:10}}>
+                {MEMBERS_F.slice(0,4).map(m=>(
+                  <div key={m.id} style={{display:'flex',alignItems:'center',gap:10,cursor:'pointer'}}>
+                    <div style={{width:34,height:34,borderRadius:'50%',background:m.bg,border:`2px solid ${m.color}`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:m.color,flexShrink:0}}>{m.initials}</div>
+                    <div style={{flex:1}}><div style={{fontSize:13,fontWeight:600}}>{m.name}</div><div style={{fontSize:11,color:'var(--muted)'}}>{m.reviews.toLocaleString()} reviews</div></div>
+                    <div style={{width:26,height:26,borderRadius:'50%',background:'var(--surface2)',border:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,color:'var(--accent)',cursor:'pointer'}}>+</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr className="divider"/>
+      <section>
+        <div className="section-header"><div className="section-title">All Games</div></div>
+        <div className="genre-chips" style={{marginBottom:18}}>
+          {GENRES.map(g=><span key={g} className={`chip ${activeGenre===g?'active':''}`} onClick={()=>setActiveGenre(g)}>{g}</span>)}
+        </div>
+        <div className="game-grid">{filtered.map(g=><GameCard key={g.id} game={g}/>)}</div>
+      </section>
+    </>);
+  }
+
+  /* ── LISTS PAGE ── */
+  function ListsPage() {
+    return (<>
+      <div className="page-banner">
+        <div className="page-banner-title">Collect, curate, and share.</div>
+        <div className="page-banner-sub">Lists are the perfect way to group games, build collections, and share your taste with the community.</div>
+        <button className="btn btn-sm btn-primary">Start your own list</button>
+      </div>
+
+      <section>
+        <div className="section-header">
+          <div className="section-title">Featured Lists</div>
+          <div style={{display:'flex',gap:14}}><span className="section-more" style={{color:'var(--muted)'}}>All</span><span className="section-more">Official</span></div>
+        </div>
+        <div className="list-feat-grid">
+          {LISTS_DATA.slice(0,3).map(l=>(
+            <div key={l.id} className="list-feat-card">
+              <div className="list-feat-art">{l.emoji.map((e,i)=><div key={i} className="list-art-tile">{e}</div>)}</div>
+              <div className="list-feat-body">
+                <div className="list-feat-title">{l.title}</div>
+                <div className="list-feat-creator">Created by {l.creator}</div>
+                <div className="list-feat-meta"><span>📋 {l.count} games</span><span>♥ {l.likes}</span><span>💬 {l.comments}</span></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <hr className="divider"/>
+
+      <section>
+        <div className="two-col">
+          <div>
+            <div className="section-header"><div className="section-title">Popular This Week</div><span className="section-more">More →</span></div>
+            <div className="list-pop-grid">
+              {LISTS_DATA.map(l=>(
+                <div key={l.id} className="list-pop-card">
+                  <div className="list-pop-art">{l.emoji.slice(0,3).map((e,i)=><div key={i} className="list-pop-tile">{e}</div>)}</div>
+                  <div className="list-pop-body">
+                    <div className="list-pop-title">{l.title}</div>
+                    <div className="list-pop-creator">{l.creator}</div>
+                    <div className="list-pop-meta"><span>📋 {l.count}</span><span>♥ {l.likes}</span><span>💬 {l.comments}</span></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{marginTop:36}}>
+              <div className="section-header"><div className="section-title">Recently Liked</div></div>
+              <div className="rll">
+                {LIKED_LISTS.map(l=>(
+                  <div key={l.id} className="rll-row">
+                    <div className="rll-thumbs">{l.emoji.map((e,i)=><div key={i} className="rll-thumb">{e}</div>)}</div>
+                    <div style={{flex:1}}>
+                      <div className="rll-title">{l.title}</div>
+                      <div className="rll-creator">{l.creator} · {l.count} games</div>
+                      <div className="rll-desc">{l.desc}</div>
+                    </div>
+                    <div className="rll-meta">♥ {l.likes}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div style={{display:'flex',flexDirection:'column',gap:16}}>
+            <CrewPicksWidget/>
+            <div className="widget">
+              <div className="widget-title">Top List Makers</div>
+              <div style={{display:'flex',flexDirection:'column',gap:10}}>
+                {MEMBERS_F.map(m=>(
+                  <div key={m.id} style={{display:'flex',alignItems:'center',gap:10,cursor:'pointer'}}>
+                    <div style={{width:34,height:34,borderRadius:'50%',background:m.bg,border:`2px solid ${m.color}`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:m.color,flexShrink:0}}>{m.initials}</div>
+                    <div style={{flex:1}}><div style={{fontSize:13,fontWeight:600}}>{m.name}</div><div style={{fontSize:11,color:'var(--muted)'}}>{m.games.toLocaleString()} games</div></div>
+                    <div style={{width:26,height:26,borderRadius:'50%',background:'var(--surface2)',border:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,color:'var(--accent)',cursor:'pointer'}}>+</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>);
+  }
+
+  /* ── MEMBERS PAGE ── */
+  function MembersPage() {
+    return (<>
+      <div className="page-banner">
+        <div className="page-banner-title">Gamers, critics, and friends.</div>
+        <div className="page-banner-sub">Find popular members, follow friends, and discover what the community is playing right now.</div>
+      </div>
+
+      <section>
+        <div className="section-header"><div className="section-title">Featured Members</div></div>
+        <div className="mem-feat-grid">
+          {MEMBERS_F.map(m=><MemberCardComp key={m.id} m={m}/>)}
+        </div>
+      </section>
+
+      <hr className="divider"/>
+
+      <section>
+        <div className="two-col">
+          <div>
+            <div className="section-header"><div className="section-title">Popular This Week</div><span className="section-more">More →</span></div>
+            <div className="mem-feat-grid" style={{marginBottom:36}}>
+              {MEMBERS_P.map(m=><MemberCardComp key={m.id} m={m}/>)}
+            </div>
+
+            <div className="section-header"><div className="section-title">New Members</div></div>
+            <div className="mlt">
+              {MEMBER_ROWS.map(m=>(
+                <div key={m.id} className="mlt-row">
+                  <div className="mlt-av" style={{background:m.color+'22',border:`2px solid ${m.color}`,color:m.color}}>{m.name.slice(0,2).toUpperCase()}</div>
+                  <div style={{flex:1}}>
+                    <div className="mlt-name">{m.name}</div>
+                    <div className="mlt-sub">{m.reviews} reviews</div>
+                  </div>
+                  <div className="mlt-stat">👁 {m.games.toLocaleString()}</div>
+                  <div className="mlt-stat">📋 {m.lists}</div>
+                  <div className="mlt-stat">♥ {m.likes}</div>
+                  <div className="mlt-add">+</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{display:'flex',flexDirection:'column',gap:16}}>
+            <div className="widget">
+              <div className="widget-title">HQ Members</div>
+              <div className="hq-grid">
+                {[...MEMBERS_F,...MEMBERS_P].map((m,i)=>(
+                  <div key={i} className="hq-av" style={{background:m.bg,border:`2px solid ${m.color}`,color:m.color}}>{m.initials}</div>
+                ))}
+              </div>
+              <span className="section-more" style={{display:'block',marginTop:12}}>View all →</span>
+            </div>
+            <div className="widget">
+              <div className="widget-title">You Follow</div>
+              <div style={{color:'var(--muted)',fontSize:13,textAlign:'center',padding:'18px 0'}}>Sign in to see who you follow.</div>
+              <button className="btn btn-sm btn-outline" style={{width:'100%',justifyContent:'center'}}>Sign in</button>
+            </div>
+            <div className="widget">
+              <div className="widget-title">Find Players</div>
+              <div className="search-bar" style={{maxWidth:'100%',marginBottom:10}}>
+                <span style={{color:'var(--muted)',fontSize:13}}>🔍</span>
+                <input placeholder="Search members…" style={{width:'100%'}}/>
+              </div>
+              <div style={{fontSize:12,color:'var(--muted)'}}>Search by username to find and follow other players.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>);
+  }
+
+  /* ── JOURNAL PAGE ── */
+  function JournalPage() {
+    return (
+      <div className="uc-wrap">
+        <div className="uc-icon">🛠️</div>
+        <div className="uc-title">Under Construction</div>
+        <div className="uc-sub">The Journal is on its way. Soon you'll be able to keep a personal game diary.</div>
+        <div className="uc-bar"><div className="uc-fill"/></div>
+      </div>
+    );
+  }
+
+  /* ── APP ── */
+  const TABS = ["Home","Films","Lists","Members","Journal"];
+
+  function App() {
+    const [tab,setTab]=useState("Home");
+    const renderPage=()=>{
+      switch(tab){
+        case "Films":   return <FilmsPage/>;
+        case "Lists":   return <ListsPage/>;
+        case "Members": return <MembersPage/>;
+        case "Journal": return <JournalPage/>;
+        default:        return <HomePage/>;
+      }
+    };
+    return (<>
+      <nav>
+        <div className="nav-logo" onClick={()=>setTab("Home")}>GAME<span>BOXD</span></div>
+        <div className="nav-links">
+          {TABS.map(t=>(
+            <span key={t} className={`nav-link ${tab===t?'active':''}`} onClick={()=>setTab(t)}>{t}</span>
+          ))}
+        </div>
+        <div className="nav-right">
+          <div className="search-bar"><span style={{color:'var(--muted)',fontSize:13}}>🔍</span><input placeholder="Search games…"/></div>
+          <button className="btn btn-sm btn-ghost">Sign in</button>
+          <button className="btn btn-sm btn-primary">Create account</button>
+          <div className="avatar">YO</div>
+        </div>
+      </nav>
+      <div>{renderPage()}</div>
+      <Footer/>
+    </>);
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
