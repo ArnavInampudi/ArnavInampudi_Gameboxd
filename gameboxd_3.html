@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gameboxd</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0d0f12;--surface:#151820;--surface2:#1c2030;--border:#252b3b;
+      --accent:#00c896;--accent-dim:#00c89618;--accent2:#ff6b35;
+      --text:#e8eaf0;--muted:#6b7590;--star:#f5c842;--danger:#ff5555;
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+    /* NAV */
+    nav{position:sticky;top:0;z-index:200;background:rgba(13,15,18,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:0 clamp(16px,4vw,60px);display:flex;align-items:center;gap:20px;height:56px}
+    .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--accent);flex-shrink:0;cursor:pointer;user-select:none}
+    .nav-logo span{color:var(--text)}
+    .nav-links{display:flex;gap:2px}
+    .nav-link{color:var(--muted);font-size:13px;font-weight:500;padding:6px 12px;border-radius:6px;transition:color .2s,background .2s;cursor:pointer;user-select:none;white-space:nowrap}
+    .nav-link:hover{color:var(--text);background:var(--surface2)}
+    .nav-link.active{color:var(--accent);background:var(--accent-dim)}
+    .nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+    .search-wrap{position:relative}
+    .search-bar{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;transition:border-color .2s}
+    .search-bar:focus-within{border-color:var(--accent)}
+    .search-bar input{background:none;border:none;color:var(--text);font-family:inherit;font-size:13px;width:170px;outline:none}
+    .search-bar input::placeholder{color:var(--muted)}
+    .search-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;z-index:300;box-shadow:0 8px 32px rgba(0,0,0,.5);min-width:240px}
+    .search-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .15s}
+    .search-item:hover{background:var(--surface2)}
+    .s-thumb{width:28px;height:36px;border-radius:4px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:13px;overflow:hidden;flex-shrink:0}
+    .s-thumb img{width:100%;height:100%;object-fit:cover}
+    /* BUTTONS */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:7px;font-family:inherit;font-weight:500;cursor:pointer;transition:all .2s;text-align:center}
+    .btn-sm{padding:7px 14px;font-size:13px}
+    .btn-md{padding:10px 22px;font-size:14px}
+    .btn-ghost{background:transparent;color:var(--muted)}
+    .btn-ghost:hover{color:var(--text);background:var(--surface2)}
+    .btn-primary{background:var(--accent);color:#000;font-weight:600}
+    .btn-primary:hover{background:#00dfa8;transform:translateY(-1px);box-shadow:0 4px 16px #00c89644}
+    .btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+    .btn-outline:hover{background:var(--accent-dim)}
+    .btn-danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+    .btn-danger:hover{background:#ff555522}
+    .btn-danger-solid{background:var(--danger);color:#fff;font-weight:600;border:none}
+    .btn-danger-solid:hover{background:#ff3333;transform:translateY(-1px)}
+    .av-nav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;border:2px solid transparent;transition:border-color .2s}
+    .av-nav:hover{border-color:var(--accent)}
+    /* LAYOUT */
+    section{padding:clamp(24px,4vw,48px) clamp(16px,4vw,60px)}
+    .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .section-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1.5px}
+    .section-more{font-size:12px;color:var(--accent);cursor:pointer}
+    .section-more:hover{text-decoration:underline}
+    hr.divider{border:none;border-top:1px solid var(--border)}
+    .two-col{display:grid;grid-template-columns:1fr 300px;gap:28px;align-items:start}
+    @media(max-width:900px){.two-col{grid-template-columns:1fr}}
+    /* STARS — display */
+    .stars{display:flex;gap:1px;align-items:center}
+    .star{color:var(--star)}
+    .star.empty{color:#2a2f3e}
+    /* HALF-STAR PICKER */
+    .hsp{display:flex;gap:0;align-items:center;user-select:none}
+    .hsp-star{position:relative;width:28px;height:28px;cursor:pointer;flex-shrink:0}
+    .hsp-star svg{width:28px;height:28px;display:block}
+    /* CHIPS */
+    .chip{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+    .chip:hover,.chip.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+    .genre-chips{display:flex;gap:8px;flex-wrap:wrap}
+    /* GAME GRID & CARD */
+    .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:14px}
+    .game-card{position:relative;border-radius:10px;overflow:hidden;background:var(--surface);transition:transform .25s,box-shadow .25s;cursor:pointer}
+    .game-card:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 0 1px var(--border)}
+    .game-poster{width:100%;aspect-ratio:2/3;background:var(--surface2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .game-poster img{width:100%;height:100%;object-fit:cover;display:block}
+    .game-poster-inner{display:flex;flex-direction:column;align-items:center;gap:8px}
+    .game-poster-icon{font-size:36px;opacity:.28}
+    .game-poster-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+    .game-card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.92) 0%,transparent 58%);opacity:0;transition:opacity .25s;display:flex;flex-direction:column;justify-content:flex-end;padding:12px}
+    .game-card:hover .game-card-overlay{opacity:1}
+    .card-actions{display:flex;gap:6px;margin-bottom:8px}
+    .icon-btn{width:30px;height:30px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;transition:all .15s;color:var(--text)}
+    .icon-btn:hover{background:var(--accent);border-color:var(--accent);color:#000}
+    .game-info{padding:10px 10px 12px}
+    .game-title{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .game-meta{font-size:11px;color:var(--muted);margin-top:3px}
+    .add-game-card{aspect-ratio:2/3;border-radius:10px;background:var(--surface);border:2px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;color:var(--muted);font-size:12px;font-weight:500;gap:8px}
+    .add-game-card:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+    /* WIDGET */
+    .widget{background:var(--surface);border-radius:12px;padding:18px;border:1px solid var(--border)}
+    .widget-title{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+    /* HERO */
+    .hero{position:relative;overflow:hidden;padding:clamp(60px,10vw,110px) clamp(16px,4vw,60px) clamp(48px,8vw,80px);display:flex;align-items:flex-end;min-height:480px}
+    .hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0f1a2e 0%,#0d1320 40%,#12090d 100%)}
+    .hero-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 70% 40%,#00c89614 0%,transparent 60%),radial-gradient(ellipse 40% 50% at 20% 80%,#ff6b3510 0%,transparent 50%)}
+    .hero-content{position:relative;z-index:1;max-width:620px}
+    .hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+    .hero-title{font-family:'DM Serif Display',serif;font-size:clamp(38px,6vw,68px);line-height:1.05;margin-bottom:18px}
+    .hero-title em{font-style:italic;color:var(--accent)}
+    .hero-sub{color:var(--muted);font-size:15px;max-width:460px;margin-bottom:28px;line-height:1.65}
+    .hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+    .hero-stats{position:absolute;right:clamp(16px,4vw,60px);bottom:clamp(48px,8vw,80px);display:flex;gap:28px;z-index:1}
+    .stat{text-align:center}
+    .stat-num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--accent);line-height:1}
+    .stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+    /* FEATURED SCROLL */
+    .featured-scroll{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+    .featured-scroll::-webkit-scrollbar{display:none}
+    .feat-card{flex-shrink:0;width:230px;border-radius:12px;overflow:hidden;background:var(--surface);border:1px solid var(--border);cursor:pointer;transition:transform .25s,border-color .2s}
+    .feat-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+    .feat-art{height:125px;background:var(--surface2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .feat-art img{width:100%;height:100%;object-fit:cover}
+    .feat-art-emoji{font-size:44px;opacity:.2}
+    .feat-art-grad{position:absolute;inset:0;background:linear-gradient(135deg,var(--accent-dim),transparent)}
+    .feat-body{padding:13px}
+    .feat-tag{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+    .feat-title{font-family:'DM Serif Display',serif;font-size:14px;line-height:1.25;margin-bottom:3px}
+    .feat-meta{font-size:11px;color:var(--muted)}
+    /* ACTIVITY */
+    .activity-feed{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+    .act-item{display:flex;align-items:flex-start;gap:12px;padding:12px 15px;background:var(--surface);border-bottom:1px solid var(--border);transition:background .15s}
+    .act-item:last-child{border-bottom:none}
+    .act-item:hover{background:var(--surface2)}
+    .act-thumb{width:30px;height:42px;border-radius:4px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:14px;overflow:hidden;flex-shrink:0}
+    .act-thumb img{width:100%;height:100%;object-fit:cover}
+    .act-text{font-size:13px;line-height:1.45;flex:1}
+    .act-text strong{color:var(--text)}
+    .act-game{color:var(--accent)}
+    .act-time{font-size:11px;color:var(--muted);margin-top:3px}
+    .empty-feed{padding:28px 16px;text-align:center;background:var(--surface);color:var(--muted);font-size:13px}
+    /* RANK */
+    .ranked-list{display:flex;flex-direction:column;gap:7px}
+    .rank-item{display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--surface);border-radius:9px;cursor:pointer;border:1px solid var(--border);transition:border-color .2s}
+    .rank-item:hover{border-color:var(--accent)}
+    .rank-num{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--muted);min-width:22px;text-align:center}
+    .rank-thumb{width:30px;height:42px;border-radius:4px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden;flex-shrink:0}
+    .rank-thumb img{width:100%;height:100%;object-fit:cover}
+    .rank-info{flex:1;min-width:0}
+    .rank-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rank-sub{font-size:10px;color:var(--muted)}
+    .rank-rating{font-size:12px;font-weight:600;color:var(--star);flex-shrink:0}
+    /* PROFILE MINI */
+    .profile-mini{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .pmini-name{font-weight:600;font-size:14px}
+    .pmini-handle{font-size:12px;color:var(--muted)}
+    .pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+    .pstat-num{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);line-height:1}
+    .pstat-label{font-size:10px;color:var(--muted);text-transform:uppercase}
+    /* BROWSE BAR */
+    .browse-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px clamp(16px,4vw,60px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .browse-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);flex-shrink:0}
+    .browse-select{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:12px;padding:6px 10px;border-radius:6px;cursor:pointer;outline:none}
+    .browse-select:hover{border-color:var(--accent)}
+    /* BIG GRID (games page) */
+    .films-big-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    @media(max-width:800px){.films-big-grid{grid-template-columns:repeat(2,1fr)}}
+    .films-big-card{border-radius:10px;overflow:hidden;background:var(--surface);cursor:pointer;transition:transform .25s;position:relative}
+    .films-big-card:hover{transform:translateY(-4px)}
+    .films-big-art{aspect-ratio:2/3;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:56px;position:relative;overflow:hidden}
+    .films-big-art img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    .films-big-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88) 0%,transparent 55%)}
+    .films-big-info{position:absolute;bottom:0;left:0;right:0;padding:14px}
+    .films-big-title{font-weight:700;font-size:14px;line-height:1.2}
+    .films-big-meta{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+    .films-big-stats{display:flex;gap:10px;margin-top:4px;font-size:11px;color:rgba(255,255,255,.4)}
+    .mini-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+    .mini-strip::-webkit-scrollbar{display:none}
+    .mini-card{flex-shrink:0;width:46px;border-radius:4px;overflow:hidden;background:var(--surface2);cursor:pointer;transition:transform .2s}
+    .mini-card:hover{transform:scale(1.1)}
+    .mini-art{aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;font-size:16px;overflow:hidden}
+    .mini-art img{width:100%;height:100%;object-fit:cover}
+    /* REVIEW CARD */
+    .review-card{background:var(--surface);border-radius:12px;border:1px solid var(--border);padding:13px;display:flex;gap:12px;cursor:pointer;transition:border-color .2s}
+    .review-card:hover{border-color:var(--accent)}
+    .rev-thumb{width:48px;height:64px;border-radius:6px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;overflow:hidden}
+    .rev-thumb img{width:100%;height:100%;object-fit:cover}
+    .rev-game{font-size:14px;font-weight:700}
+    .rev-year{font-size:12px;color:var(--muted);margin-left:6px}
+    .rev-author{display:flex;align-items:center;gap:7px;margin:4px 0;flex-wrap:wrap}
+    .rev-username{font-size:12px;font-weight:600}
+    .rev-text{font-size:12px;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    /* PAGE BANNER */
+    .page-banner{background:linear-gradient(180deg,var(--surface2) 0%,var(--bg) 100%);border-bottom:1px solid var(--border);padding:40px clamp(16px,4vw,60px) 28px;text-align:center}
+    .page-banner-title{font-family:'DM Serif Display',serif;font-size:clamp(22px,4vw,36px);margin-bottom:8px}
+    .page-banner-sub{color:var(--muted);font-size:15px;max-width:520px;margin:0 auto 20px}
+    /* MEMBERS */
+    .mem-feat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+    @media(max-width:900px){.mem-feat-grid{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:600px){.mem-feat-grid{grid-template-columns:repeat(2,1fr)}}
+    .mem-card{text-align:center;cursor:pointer;padding:8px;border-radius:10px;border:1px solid transparent;transition:border-color .2s}
+    .mem-card:hover{border-color:var(--border)}
+    .mem-av-wrap{position:relative;display:inline-block;margin-bottom:10px}
+    .mem-av{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;border:3px solid var(--border);transition:border-color .2s;margin:0 auto}
+    .mem-card:hover .mem-av{border-color:var(--accent)}
+    .mem-name{font-size:13px;font-weight:600;margin-bottom:2px}
+    .mem-stats{font-size:11px;color:var(--muted)}
+    .mem-badge{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:4px;background:var(--accent);color:#000;margin-top:4px;display:inline-block}
+    .mlt{display:flex;flex-direction:column}
+    .mlt-row{display:flex;align-items:center;gap:12px;padding:11px 15px;background:var(--surface);border-bottom:1px solid var(--border);transition:background .15s}
+    .mlt-row:first-child{border-radius:10px 10px 0 0}
+    .mlt-row:last-child{border-radius:0 0 10px 10px;border-bottom:none}
+    .mlt-row:hover{background:var(--surface2)}
+    .mlt-name{font-size:13px;font-weight:600}
+    .mlt-sub{font-size:11px;color:var(--muted)}
+    .mlt-meta{font-size:11px;color:var(--muted);margin-left:auto;flex-shrink:0}
+    /* JOURNAL */
+    .uc-wrap{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px}
+    .uc-icon{font-size:72px;margin-bottom:22px;opacity:.5}
+    .uc-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,7vw,72px);letter-spacing:4px;margin-bottom:12px}
+    .uc-sub{color:var(--muted);font-size:16px;max-width:380px;margin:0 auto 28px;line-height:1.6}
+    .uc-bar{width:180px;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+    .uc-fill{height:100%;width:38%;background:var(--accent);border-radius:2px;animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .18s ease}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:slideUp .22s ease}
+    @keyframes slideUp{from{transform:translateY(22px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-sm{max-width:400px}
+    .modal-confirm{max-width:380px}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid var(--border)}
+    .modal-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1.5px}
+    .modal-close{width:30px;height:30px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+    .modal-close:hover{color:var(--text)}
+    .modal-body{padding:20px 24px 24px}
+    .form-group{margin-bottom:15px}
+    .form-label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
+    .form-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:14px;padding:10px 13px;outline:none;transition:border-color .2s}
+    .form-input:focus{border-color:var(--accent)}
+    .form-textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:14px;padding:10px 13px;outline:none;transition:border-color .2s;resize:vertical;min-height:85px}
+    .form-textarea:focus{border-color:var(--accent)}
+    .form-select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:14px;padding:10px 13px;outline:none;cursor:pointer}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-error{color:var(--danger);font-size:12px;margin-top:5px}
+    .modal-footer{display:flex;gap:10px;justify-content:flex-end;padding-top:14px;border-top:1px solid var(--border);margin-top:6px}
+    .cover-upload{border:2px dashed var(--border);border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+    .cover-upload:hover{border-color:var(--accent);background:var(--accent-dim)}
+    .cover-upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .cover-preview-wrap{width:110px;margin:0 auto 10px;aspect-ratio:2/3;border-radius:7px;overflow:hidden;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:28px}
+    .cover-preview-wrap img{width:100%;height:100%;object-fit:cover}
+    /* GAME DETAIL */
+    .game-detail-banner{width:calc(100% + 48px);margin:-20px -24px 20px;height:185px;overflow:hidden;background:var(--surface2);display:flex;align-items:center;justify-content:center;position:relative}
+    .game-detail-banner img{width:100%;height:100%;object-fit:cover}
+    .game-detail-banner-emoji{font-size:72px;opacity:.16}
+    .game-detail-banner-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(13,15,18,1) 0%,transparent 55%)}
+    .game-detail-meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+    .game-detail-tag{padding:4px 10px;border-radius:5px;background:var(--surface2);border:1px solid var(--border);font-size:11px;color:var(--muted)}
+    .game-detail-rating{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+    .avg-big{font-family:'Bebas Neue',sans-serif;font-size:52px;color:var(--star);line-height:1}
+    .game-detail-desc{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:20px}
+    .reviews-section{border-top:1px solid var(--border);padding-top:16px;margin-top:20px}
+    .write-review-box{background:var(--surface2);border-radius:10px;border:1px solid var(--border);padding:14px;margin-bottom:14px}
+    .wr-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+    .review-list{display:flex;flex-direction:column;gap:9px}
+    .review-item{background:var(--surface2);border-radius:8px;padding:12px;border:1px solid var(--border)}
+    .review-item-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+    .review-item-author{font-size:13px;font-weight:700;flex:1}
+    .review-item-date{font-size:11px;color:var(--muted)}
+    .review-item-text{font-size:13px;color:var(--muted);line-height:1.55}
+    .no-reviews{text-align:center;color:var(--muted);font-size:13px;padding:24px 0}
+    /* USER MENU */
+    .user-menu{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;min-width:170px;z-index:300;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:slideUp .15s ease}
+    .user-menu-item{padding:10px 16px;font-size:13px;cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:8px;color:var(--text)}
+    .user-menu-item:hover{background:var(--surface2)}
+    .user-menu-item.danger{color:var(--danger)}
+    /* AUTH TABS */
+    .auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px}
+    .auth-tab{flex:1;padding:10px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);transition:color .2s;border-bottom:2px solid transparent;margin-bottom:-1px}
+    .auth-tab.active{color:var(--accent);border-color:var(--accent)}
+    /* EMPTY STATE */
+    .empty-state{text-align:center;padding:50px 20px;color:var(--muted)}
+    .empty-icon{font-size:40px;margin-bottom:12px;opacity:.35}
+    .empty-title{font-size:15px;font-weight:600;margin-bottom:5px;color:var(--text)}
+    .empty-sub{font-size:12px;line-height:1.5}
+    /* CONFIRM MODAL */
+    .confirm-icon{font-size:44px;text-align:center;margin-bottom:12px}
+    .confirm-msg{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:6px}
+    .confirm-detail{font-size:13px;color:var(--text);font-weight:600;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:16px}
+    /* PROFILE PAGE */
+    .profile-banner{background:linear-gradient(135deg,#0f1a2e,#12090d);border-bottom:1px solid var(--border);padding:40px clamp(16px,4vw,60px) 0}
+    .profile-header{display:flex;align-items:flex-end;gap:24px;padding-bottom:0}
+    .profile-av-big{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;flex-shrink:0;border:4px solid var(--bg)}
+    .profile-info{flex:1;min-width:0;padding-bottom:20px}
+    .profile-username{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;line-height:1}
+    .profile-role{font-size:12px;color:var(--muted);margin-top:3px}
+    .profile-tabs{display:flex;gap:2px;margin-top:16px;border-top:1px solid var(--border);padding-top:0}
+    .profile-tab{padding:12px 16px;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);transition:color .2s;border-bottom:2px solid transparent;margin-bottom:-1px}
+    .profile-tab.active{color:var(--accent);border-color:var(--accent)}
+    .profile-tab:hover{color:var(--text)}
+    .profile-stats-row{display:flex;gap:28px;margin-top:10px}
+    .psr-item{text-align:center}
+    .psr-num{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--accent);line-height:1}
+    .psr-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+    /* ADMIN BADGE ROW */
+    .admin-rev-row{background:var(--surface);border-radius:10px;border:1px solid var(--border);padding:13px 15px;display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+    .admin-rev-row:hover{border-color:var(--border)}
+    /* FOOTER */
+    footer{border-top:1px solid var(--border);padding:24px clamp(16px,4vw,60px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    .footer-logo{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);letter-spacing:2px}
+    .footer-copy{font-size:12px;color:var(--muted)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .fade-up{animation:fadeUp .5s ease both}
+    .fade-up-1{animation-delay:.06s}
+    .fade-up-2{animation-delay:.13s}
+    .fade-up-3{animation-delay:.21s}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback}=React;
+
+/* ═══ CONSTANTS ═══ */
+const COVER_W=600,COVER_H=900,RATIO=2/3,RATIO_TOL=0.28;
+const GENRES=["Action RPG","Horror","Indie","Souls-like","JRPG","Shooter","Strategy","Platformer","Puzzle","Simulation","Adventure","Sports","Racing","Fighting","Visual Novel","Other"];
+const PLATFORMS=["PC","PS5","PS4","Xbox Series X","Xbox One","Nintendo Switch","Mobile","Multi-platform"];
+const YEARS=Array.from({length:56},(_,i)=>2025-i);
+const COLORS=['#00c896','#ff6b35','#8b5cf6','#0090ff','#f5c842','#e05252','#06b6d4','#84cc16'];
+function aColor(u){let h=0;for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))>>>0;return COLORS[h%COLORS.length];}
+function ini(u){return u.slice(0,2).toUpperCase();}
+function ago(ts){const s=(Date.now()-ts)/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}
+function ls(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
+function sl(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+/* ═══ DATA ═══ */
+let _G=ls('gbx_g',[]);
+let _R=ls('gbx_r',{});
+let _U=ls('gbx_u',[]);
+let _A=ls('gbx_a',[]);
+if(!_U.find(u=>u.username==='SplayPanda')){
+  _U.push({username:'SplayPanda',password:'Greninja/1',isAdmin:true,joinedAt:Date.now()});
+  sl('gbx_u',_U);
+}
+function persist(){sl('gbx_g',_G);sl('gbx_r',_R);sl('gbx_u',_U);sl('gbx_a',_A);}
+
+function getGames(){return _G;}
+function addGame(g){const x={...g,id:Date.now(),addedAt:Date.now()};_G=[x,..._G];persist();return x;}
+function deleteGame(id){_G=_G.filter(g=>g.id!==id);delete _R[id];persist();}
+function getRevs(gid){return _R[gid]||[];}
+function addReview(gid,rev){
+  if(!_R[gid])_R[gid]=[];
+  const r={...rev,id:Date.now(),createdAt:Date.now()};
+  _R[gid]=[r,..._R[gid]];
+  const g=_G.find(x=>x.id===gid);
+  if(g)pushAct({type:'review',username:rev.username,gameId:gid,gameTitle:g.title,rating:rev.rating,gameCover:g.coverDataUrl,gameEmoji:g.emoji});
+  persist();return r;
+}
+function deleteReview(gid,rid){
+  if(_R[gid])_R[gid]=_R[gid].filter(r=>r.id!==rid);
+  persist();
+}
+function avgRating(gid){const r=(_R[gid]||[]).filter(x=>x.rating>0);if(!r.length)return null;return(r.reduce((s,x)=>s+x.rating,0)/r.length).toFixed(1);}
+function totalRevs(gid){return(_R[gid]||[]).length;}
+function allRevs(){const out=[];for(const g of _G)for(const r of(_R[g.id]||[]))out.push({...r,game:g});return out.sort((a,b)=>b.createdAt-a.createdAt);}
+function getUsers(){return _U;}
+function findUser(un){return _U.find(u=>u.username.toLowerCase()===un.toLowerCase());}
+function createUser(un,pw){
+  if(findUser(un))return{error:'Username already taken'};
+  if(un.length<3)return{error:'Username must be 3+ characters'};
+  if(pw.length<6)return{error:'Password must be 6+ characters'};
+  const u={username:un,password:pw,isAdmin:false,joinedAt:Date.now()};
+  _U.push(u);persist();pushAct({type:'join',username:un});return{user:u};
+}
+function loginUser(un,pw){
+  const u=findUser(un);
+  if(!u)return{error:'No account found'};
+  if(u.password!==pw)return{error:'Incorrect password'};
+  return{user:u};
+}
+function updateUser(oldUn,changes){
+  const idx=_U.findIndex(u=>u.username===oldUn);
+  if(idx===-1)return{error:'User not found'};
+  if(changes.username&&changes.username!==oldUn){
+    if(findUser(changes.username))return{error:'Username already taken'};
+    // update reviews
+    for(const revs of Object.values(_R))for(const r of revs){if(r.username===oldUn)r.username=changes.username;}
+    // update activity
+    for(const a of _A){if(a.username===oldUn)a.username=changes.username;}
+  }
+  _U[idx]={..._U[idx],...changes};
+  persist();
+  return{user:_U[idx]};
+}
+function deleteUser(un){
+  _U=_U.filter(u=>u.username!==un);
+  for(const revs of Object.values(_R))for(let i=revs.length-1;i>=0;i--){if(revs[i].username===un)revs.splice(i,1);}
+  _A=_A.filter(a=>a.username!==un);
+  persist();
+}
+function userRevCount(un){let c=0;for(const rs of Object.values(_R))c+=rs.filter(r=>r.username===un).length;return c;}
+function userGameCount(un){let c=0;for(const rs of Object.values(_R)){if(rs.find(r=>r.username===un))c++;}return c;}
+function getUserReviews(un){const out=[];for(const g of _G){const rs=(_R[g.id]||[]).filter(r=>r.username===un);for(const r of rs)out.push({...r,game:g});}return out.sort((a,b)=>b.createdAt-a.createdAt);}
+function pushAct(a){_A=[{...a,id:Date.now(),ts:Date.now()},..._A].slice(0,60);persist();}
+
+/* ═══ COVER PROCESSING ═══ */
+function processCover(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const ir=img.width/img.height,dev=Math.abs(ir-RATIO)/RATIO;
+      if(dev>RATIO_TOL){URL.revokeObjectURL(url);rej('Unsupported proportions ('+img.width+'x'+img.height+'). Please use a portrait image close to 2:3 ratio (e.g. 600x900). This image is too '+(ir>RATIO?'wide':'tall')+'.');return;}
+      const c=document.createElement('canvas');c.width=COVER_W;c.height=COVER_H;
+      const cx=c.getContext('2d');
+      const sc=Math.max(COVER_W/img.width,COVER_H/img.height);
+      const sw=img.width*sc,sh=img.height*sc;
+      cx.drawImage(img,(COVER_W-sw)/2,(COVER_H-sh)/2,sw,sh);
+      URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.88));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej('Could not read image.');};
+    img.src=url;
+  });
+}
+
+/* ═══ SHARED UI ═══ */
+/* Display stars (supports halves) */
+function Stars({rating,size=12}){
+  if(!rating||isNaN(rating))return null;
+  const full=Math.floor(rating),hasHalf=(rating%1)>=.3,empty=5-full-(hasHalf?1:0);
+  return <div className="stars">
+    {Array(full).fill(0).map((_,i)=><span key={'f'+i} className="star" style={{fontSize:size}}>★</span>)}
+    {hasHalf&&<span className="star" style={{fontSize:size,opacity:.8}}>⯨</span>}
+    {Array(empty).fill(0).map((_,i)=><span key={'e'+i} className="star empty" style={{fontSize:size}}>★</span>)}
+  </div>;
+}
+
+/* Half-star picker — mouse position within each star determines full vs half */
+function StarPicker({value,onChange}){
+  const [hov,setHov]=useState(0); // e.g. 2.5 or 3
+  const handleMove=(e,n)=>{
+    const rect=e.currentTarget.getBoundingClientRect();
+    const x=e.clientX-rect.left;
+    setHov(x<rect.width/2?n-0.5:n);
+  };
+  const handleLeave=()=>setHov(0);
+  const handleClick=(e,n)=>{
+    const rect=e.currentTarget.getBoundingClientRect();
+    const x=e.clientX-rect.left;
+    onChange(x<rect.width/2?n-0.5:n);
+  };
+  const display=hov||value;
+  return <div className="hsp" onMouseLeave={handleLeave}>
+    {[1,2,3,4,5].map(n=>{
+      const full=display>=n;
+      const half=!full&&display>=n-0.5;
+      return <div key={n} className="hsp-star"
+        onMouseMove={e=>handleMove(e,n)}
+        onClick={e=>handleClick(e,n)}>
+        <svg viewBox="0 0 24 24" fill="none">
+          {/* background empty star */}
+          <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="#2a2f3e" stroke="none"/>
+          {/* filled portion */}
+          {full&&<polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="#f5c842" stroke="none"/>}
+          {half&&<clipPath id={'hc'+n}><rect x="0" y="0" width="12" height="24"/></clipPath>}
+          {half&&<polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="#f5c842" stroke="none" clipPath={'url(#hc'+n+')'}/>}
+        </svg>
+      </div>;
+    })}
+    {display>0&&<span style={{fontSize:12,color:'var(--muted)',marginLeft:6}}>{display}★</span>}
+  </div>;
+}
+
+function Av({username,size=32,style:extStyle={}}){
+  const c=aColor(username);
+  return <div style={{width:size,height:size,borderRadius:'50%',background:c+'2a',border:'2px solid '+c,display:'flex',alignItems:'center',justifyContent:'center',fontSize:size*.34,fontWeight:800,color:c,flexShrink:0,...extStyle}}>{ini(username)}</div>;
+}
+function Cover({game}){
+  if(game.coverDataUrl)return <img src={game.coverDataUrl} alt={game.title} style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>;
+  return <div className="game-poster-inner"><span className="game-poster-icon">{game.emoji||'🎮'}</span><span className="game-poster-label">No Cover</span></div>;
+}
+
+/* ═══ CONFIRM MODAL ═══ */
+function ConfirmModal({icon='⚠️',title,message,detail,confirmLabel='Confirm',danger=true,onConfirm,onCancel}){
+  return <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onCancel();}}>
+    <div className="modal modal-confirm">
+      <div className="modal-header">
+        <div className="modal-title">{title}</div>
+        <button className="modal-close" onClick={onCancel}>✕</button>
+      </div>
+      <div className="modal-body" style={{textAlign:'center'}}>
+        <div className="confirm-icon">{icon}</div>
+        {message&&<div className="confirm-msg">{message}</div>}
+        {detail&&<div className="confirm-detail">{detail}</div>}
+        <div style={{display:'flex',gap:10,justifyContent:'center',marginTop:6}}>
+          <button className="btn btn-sm btn-ghost" onClick={onCancel}>Cancel</button>
+          <button className={'btn btn-sm '+(danger?'btn-danger-solid':'btn-primary')} onClick={onConfirm}>{confirmLabel}</button>
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+
+/* ═══ AUTH MODAL ═══ */
+function AuthModal({onClose,onAuth}){
+  const [tab,setTab]=useState('login');
+  const [un,setUn]=useState('');
+  const [pw,setPw]=useState('');
+  const [pw2,setPw2]=useState('');
+  const [err,setErr]=useState('');
+  const go=()=>{
+    setErr('');
+    if(!un.trim()||!pw){setErr('Fill in all fields');return;}
+    if(tab==='signup'){
+      if(pw!==pw2){setErr('Passwords do not match');return;}
+      const r=createUser(un.trim(),pw);
+      if(r.error){setErr(r.error);return;}
+      onAuth(r.user);onClose();
+    }else{
+      const r=loginUser(un.trim(),pw);
+      if(r.error){setErr(r.error);return;}
+      onAuth(r.user);onClose();
+    }
+  };
+  return <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+    <div className="modal modal-sm">
+      <div className="modal-header"><div className="modal-title">Welcome to Gameboxd</div><button className="modal-close" onClick={onClose}>✕</button></div>
+      <div className="modal-body">
+        <div className="auth-tabs">
+          <div className={'auth-tab'+(tab==='login'?' active':'')} onClick={()=>{setTab('login');setErr('');}}>Sign In</div>
+          <div className={'auth-tab'+(tab==='signup'?' active':'')} onClick={()=>{setTab('signup');setErr('');}}>Create Account</div>
+        </div>
+        <div className="form-group"><label className="form-label">Username</label><input className="form-input" placeholder="your username" value={un} onChange={e=>setUn(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()}/></div>
+        <div className="form-group"><label className="form-label">Password</label><input className="form-input" type="password" placeholder="••••••••" value={pw} onChange={e=>setPw(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()}/></div>
+        {tab==='signup'&&<div className="form-group"><label className="form-label">Confirm Password</label><input className="form-input" type="password" placeholder="••••••••" value={pw2} onChange={e=>setPw2(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()}/></div>}
+        {err&&<div className="form-error" style={{marginBottom:12}}>{err}</div>}
+        <button className="btn btn-primary" style={{width:'100%',padding:'11px'}} onClick={go}>{tab==='login'?'Sign In':'Create Account'}</button>
+        {tab==='signup'&&<p style={{fontSize:11,color:'var(--muted)',marginTop:10,textAlign:'center'}}>Email login coming soon™</p>}
+      </div>
+    </div>
+  </div>;
+}
+
+/* ═══ ADD GAME MODAL ═══ */
+const EMOJIS=['🎮','🗡️','👾','♟️','🔫','🌿','💀','🧩','✨','🏡','🏎️','⚽','🥊','🎯','🧟','🐉','🚀','🌌','💎','🎭','🧙','🏹','⚔️','🛡️','🔮'];
+function AddGameModal({onClose,onAdded}){
+  const [form,setForm]=useState({title:'',year:'2024',genre:'',platform:'',description:'',developer:'',emoji:'🎮',coverDataUrl:''});
+  const [prev,setPrev]=useState(null);
+  const [cErr,setCErr]=useState('');
+  const [fErr,setFErr]=useState('');
+  const set=(k,v)=>setForm(f=>({...f,[k]:v}));
+  const handleFile=async(e)=>{
+    const file=e.target.files[0];if(!file)return;setCErr('');
+    try{const d=await processCover(file);setPrev(d);set('coverDataUrl',d);}catch(m){setCErr(m);}
+  };
+  const submit=()=>{
+    if(!form.title.trim()){setFErr('Title is required');return;}
+    if(!form.genre){setFErr('Genre is required');return;}
+    onAdded(addGame(form));onClose();
+  };
+  return <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+    <div className="modal">
+      <div className="modal-header"><div className="modal-title">Add a Game</div><button className="modal-close" onClick={onClose}>✕</button></div>
+      <div className="modal-body">
+        <div className="form-group">
+          <label className="form-label">Cover Art <span style={{color:'var(--muted)',textTransform:'none',letterSpacing:0,fontWeight:400}}>(~600×900 portrait)</span></label>
+          <div className="cover-upload">
+            <input type="file" accept="image/*" onChange={handleFile}/>
+            <div className="cover-preview-wrap">{prev?<img src={prev} alt="preview"/>:<span>{form.emoji||'🎮'}</span>}</div>
+            <div style={{fontSize:12,color:'var(--muted)'}}>Click to upload — auto-scaled to 600×900</div>
+          </div>
+          {cErr&&<div className="form-error">{cErr}</div>}
+        </div>
+        <div className="form-group">
+          <label className="form-label">Emoji Fallback</label>
+          <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
+            {EMOJIS.map(e=><span key={e} onClick={()=>set('emoji',e)} style={{fontSize:19,cursor:'pointer',padding:4,borderRadius:6,border:'2px solid '+(form.emoji===e?'var(--accent)':'transparent'),background:form.emoji===e?'var(--accent-dim)':'transparent',transition:'all .12s'}}>{e}</span>)}
+          </div>
+        </div>
+        <div className="form-group"><label className="form-label">Title *</label><input className="form-input" placeholder="e.g. Elden Ring" value={form.title} onChange={e=>set('title',e.target.value)}/></div>
+        <div className="form-row">
+          <div className="form-group"><label className="form-label">Year</label><select className="form-select" value={form.year} onChange={e=>set('year',e.target.value)}>{YEARS.map(y=><option key={y}>{y}</option>)}</select></div>
+          <div className="form-group"><label className="form-label">Genre *</label><select className="form-select" value={form.genre} onChange={e=>set('genre',e.target.value)}><option value="">Select…</option>{GENRES.map(g=><option key={g}>{g}</option>)}</select></div>
+        </div>
+        <div className="form-row">
+          <div className="form-group"><label className="form-label">Platform</label><select className="form-select" value={form.platform} onChange={e=>set('platform',e.target.value)}><option value="">Select…</option>{PLATFORMS.map(p=><option key={p}>{p}</option>)}</select></div>
+          <div className="form-group"><label className="form-label">Developer</label><input className="form-input" placeholder="e.g. FromSoftware" value={form.developer} onChange={e=>set('developer',e.target.value)}/></div>
+        </div>
+        <div className="form-group"><label className="form-label">Description</label><textarea className="form-textarea" placeholder="What's this game about?" value={form.description} onChange={e=>set('description',e.target.value)}/></div>
+        {fErr&&<div className="form-error" style={{marginBottom:12}}>{fErr}</div>}
+        <div className="modal-footer">
+          <button className="btn btn-sm btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn btn-sm btn-primary" onClick={submit}>Add Game</button>
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+
+/* ═══ GAME DETAIL MODAL ═══ */
+function GameDetailModal({game,cu,onClose,onDeleted,onRefresh}){
+  const [revs,setRevs]=useState(getRevs(game.id));
+  const [writing,setWriting]=useState(false);
+  const [dText,setDText]=useState('');
+  const [dRating,setDRating]=useState(0);
+  const [err,setErr]=useState('');
+  const [confirm,setConfirm]=useState(null); // {type:'game'} or {type:'review',rid,rtext}
+  const avg=avgRating(game.id);
+  const alreadyReviewed=cu&&revs.some(r=>r.username===cu.username);
+
+  const submitRev=()=>{
+    if(!cu){setErr('Sign in to write a review');return;}
+    if(!dText.trim()){setErr('Write something first');return;}
+    addReview(game.id,{username:cu.username,text:dText.trim(),rating:dRating});
+    setRevs(getRevs(game.id));setDText('');setDRating(0);setWriting(false);setErr('');
+    if(onRefresh)onRefresh();
+  };
+
+  const doDeleteGame=()=>{
+    deleteGame(game.id);
+    if(onRefresh)onRefresh();
+    if(onDeleted)onDeleted(game.id);
+    onClose();
+  };
+  const doDeleteReview=(rid)=>{
+    deleteReview(game.id,rid);
+    setRevs(getRevs(game.id));
+    if(onRefresh)onRefresh();
+    setConfirm(null);
+  };
+
+  return <><div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+    <div className="modal" style={{maxWidth:580}}>
+      <div className="modal-header"><div className="modal-title">{game.title}</div><button className="modal-close" onClick={onClose}>✕</button></div>
+      <div className="modal-body">
+        <div className="game-detail-banner">
+          {game.coverDataUrl?<img src={game.coverDataUrl} alt={game.title}/>:<span className="game-detail-banner-emoji">{game.emoji||'🎮'}</span>}
+          <div className="game-detail-banner-grad"/>
+        </div>
+        <div className="game-detail-meta">
+          {game.year&&<span className="game-detail-tag">📅 {game.year}</span>}
+          {game.genre&&<span className="game-detail-tag">🎯 {game.genre}</span>}
+          {game.platform&&<span className="game-detail-tag">🖥️ {game.platform}</span>}
+          {game.developer&&<span className="game-detail-tag">🏢 {game.developer}</span>}
+        </div>
+        <div className="game-detail-rating">
+          <div className="avg-big">{avg||'—'}</div>
+          <div><Stars rating={parseFloat(avg)} size={16}/><div style={{fontSize:12,color:'var(--muted)',marginTop:3}}>{revs.length} review{revs.length!==1?'s':''}</div></div>
+        </div>
+        {game.description&&<div className="game-detail-desc">{game.description}</div>}
+        <div className="reviews-section">
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+            <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:17,letterSpacing:1}}>Reviews</div>
+            {cu&&!writing&&!alreadyReviewed&&<button className="btn btn-sm btn-outline" onClick={()=>setWriting(true)}>Write a review</button>}
+            {alreadyReviewed&&<span style={{fontSize:12,color:'var(--muted)'}}>✓ You reviewed this</span>}
+            {!cu&&<span style={{fontSize:12,color:'var(--muted)'}}>Sign in to review</span>}
+          </div>
+          {writing&&<div className="write-review-box">
+            <div className="wr-row"><Av username={cu.username} size={28}/><span style={{fontSize:13,fontWeight:600,flex:1}}>{cu.username}</span><StarPicker value={dRating} onChange={setDRating}/></div>
+            <textarea className="form-textarea" placeholder="What did you think?" value={dText} onChange={e=>setDText(e.target.value)} style={{minHeight:70,marginBottom:8}}/>
+            {err&&<div className="form-error" style={{marginBottom:8}}>{err}</div>}
+            <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}>
+              <button className="btn btn-sm btn-ghost" onClick={()=>{setWriting(false);setErr('');}}>Cancel</button>
+              <button className="btn btn-sm btn-primary" onClick={submitRev}>Submit</button>
+            </div>
+          </div>}
+          <div className="review-list">
+            {revs.length===0&&!writing&&<div className="no-reviews">No reviews yet — be the first!</div>}
+            {revs.map(r=><div key={r.id} className="review-item">
+              <div className="review-item-head">
+                <Av username={r.username} size={26}/>
+                <span className="review-item-author">{r.username}</span>
+                {r.rating>0&&<Stars rating={r.rating} size={11}/>}
+                <span className="review-item-date">{ago(r.createdAt)}</span>
+                {cu?.isAdmin&&<button className="btn btn-sm btn-danger" style={{padding:'3px 8px',fontSize:11,marginLeft:'auto'}} onClick={()=>setConfirm({type:'review',rid:r.id,rtext:r.text.slice(0,60)})}>Delete</button>}
+              </div>
+              <div className="review-item-text">{r.text}</div>
+            </div>)}
+          </div>
+        </div>
+        {cu?.isAdmin&&<div style={{marginTop:20,paddingTop:14,borderTop:'1px solid var(--border)',display:'flex',justifyContent:'flex-end'}}>
+          <button className="btn btn-sm btn-danger" onClick={()=>setConfirm({type:'game'})}>Delete Game</button>
+        </div>}
+      </div>
+    </div>
+  </div>
+  {confirm?.type==='game'&&<ConfirmModal icon="🗑️" title="Delete Game" message="This will permanently delete this game and all its reviews. This cannot be undone." detail={game.title} confirmLabel="Delete Game" onConfirm={doDeleteGame} onCancel={()=>setConfirm(null)}/>}
+  {confirm?.type==='review'&&<ConfirmModal icon="🗑️" title="Delete Review" message="This will permanently remove this review." detail={'"'+confirm.rtext+(confirm.rtext.length>=60?'…':'')+'"'} confirmLabel="Delete Review" onConfirm={()=>doDeleteReview(confirm.rid)} onCancel={()=>setConfirm(null)}/>}
+  </>;
+}
+
+/* ═══ GAME CARD ═══ */
+function GameCard({game,cu,onOpen}){
+  const avg=avgRating(game.id);
+  return <div className="game-card" onClick={()=>onOpen(game)}>
+    <div className="game-poster"><Cover game={game}/></div>
+    <div className="game-card-overlay">
+      <div className="card-actions"><div className="icon-btn">★</div></div>
+      {avg&&<Stars rating={parseFloat(avg)} size={11}/>}
+    </div>
+    <div className="game-info">
+      <div className="game-title">{game.title}</div>
+      <div className="game-meta">{game.year}{game.genre?' · '+game.genre:''}</div>
+    </div>
+  </div>;
+}
+
+/* ═══ PROFILE PAGE ═══ */
+function ProfilePage({cu,onUpdateUser,onDeleteUser,onOpenGame}){
+  const [ptab,setPtab]=useState('reviews');
+  const [editing,setEditing]=useState(false);
+  const [newUn,setNewUn]=useState(cu.username);
+  const [newPw,setNewPw]=useState('');
+  const [newPw2,setNewPw2]=useState('');
+  const [editErr,setEditErr]=useState('');
+  const [confirm,setConfirm]=useState(null);
+
+  const myRevs=getUserReviews(cu.username);
+  const reviewedGames=[..._G.filter(g=>(_R[g.id]||[]).some(r=>r.username===cu.username))];
+
+  const saveEdit=()=>{
+    setEditErr('');
+    const changes={};
+    if(newUn.trim()!==cu.username){
+      if(newUn.trim().length<3){setEditErr('Username must be 3+ characters');return;}
+      changes.username=newUn.trim();
+    }
+    if(newPw){
+      if(newPw.length<6){setEditErr('Password must be 6+ characters');return;}
+      if(newPw!==newPw2){setEditErr('Passwords do not match');return;}
+      changes.password=newPw;
+    }
+    if(!Object.keys(changes).length){setEditing(false);return;}
+    const res=updateUser(cu.username,changes);
+    if(res.error){setEditErr(res.error);return;}
+    onUpdateUser(res.user);
+    setEditing(false);setNewPw('');setNewPw2('');
+  };
+
+  const doDeleteAccount=()=>{
+    deleteUser(cu.username);
+    onDeleteUser();
+  };
+
+  const c=aColor(cu.username);
+
+  return <><div className="profile-banner">
+    <div className="profile-header">
+      <div className="profile-av-big" style={{background:c+'2a',border:'4px solid '+c,color:c}}>{ini(cu.username)}</div>
+      <div className="profile-info">
+        <div className="profile-username">{cu.username}</div>
+        <div className="profile-role">{cu.isAdmin?'👑 Admin · ':'Member · '}joined {ago(cu.joinedAt)}</div>
+        <div className="profile-stats-row">
+          <div className="psr-item"><div className="psr-num">{myRevs.length}</div><div className="psr-label">Reviews</div></div>
+          <div className="psr-item"><div className="psr-num">{reviewedGames.length}</div><div className="psr-label">Games</div></div>
+        </div>
+      </div>
+    </div>
+    <div className="profile-tabs">
+      {['reviews','games','settings'].map(t=><div key={t} className={'profile-tab'+(ptab===t?' active':'')} onClick={()=>setPtab(t)}>{t.charAt(0).toUpperCase()+t.slice(1)}</div>)}
+    </div>
+  </div>
+
+  <section>
+    {ptab==='reviews'&&<>
+      <div className="section-header"><div className="section-title">Your Reviews</div><span style={{fontSize:12,color:'var(--muted)'}}>{myRevs.length} total</span></div>
+      {myRevs.length===0?<div className="empty-state"><div className="empty-icon">📝</div><div className="empty-title">No reviews yet</div><div className="empty-sub">Click any game and write a review.</div></div>
+      :<div style={{display:'flex',flexDirection:'column',gap:10}}>
+        {myRevs.map(r=><div key={r.id} style={{background:'var(--surface)',borderRadius:12,border:'1px solid var(--border)',padding:'13px 15px',display:'flex',gap:12,alignItems:'flex-start'}}>
+          <div style={{width:46,height:62,borderRadius:6,background:'var(--surface2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,overflow:'hidden',flexShrink:0,cursor:'pointer'}} onClick={()=>onOpenGame(r.game)}>
+            {r.game.coverDataUrl?<img src={r.game.coverDataUrl} alt={r.game.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span style={{opacity:.6}}>{r.game.emoji||'🎮'}</span>}
+          </div>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{display:'flex',alignItems:'baseline',gap:6,flexWrap:'wrap'}}>
+              <span style={{fontSize:14,fontWeight:700,cursor:'pointer',color:'var(--text)'}} onClick={()=>onOpenGame(r.game)}>{r.game.title}</span>
+              <span style={{fontSize:11,color:'var(--muted)'}}>{r.game.year}</span>
+              {r.rating>0&&<Stars rating={r.rating} size={11}/>}
+            </div>
+            <div style={{fontSize:13,color:'var(--muted)',marginTop:4,lineHeight:1.5}}>{r.text}</div>
+            <div style={{fontSize:11,color:'var(--muted)',marginTop:5}}>{ago(r.createdAt)}</div>
+          </div>
+        </div>)}
+      </div>}
+    </>}
+
+    {ptab==='games'&&<>
+      <div className="section-header"><div className="section-title">Games You've Reviewed</div><span style={{fontSize:12,color:'var(--muted)'}}>{reviewedGames.length} games</span></div>
+      {reviewedGames.length===0?<div className="empty-state"><div className="empty-icon">🎮</div><div className="empty-title">No games yet</div><div className="empty-sub">Review a game and it'll show up here.</div></div>
+      :<div className="game-grid">{reviewedGames.map(g=><GameCard key={g.id} game={g} cu={cu} onOpen={onOpenGame}/>)}</div>}
+    </>}
+
+    {ptab==='settings'&&<>
+      <div className="section-title" style={{marginBottom:20}}>Account Settings</div>
+      <div style={{maxWidth:480}}>
+        {!editing?<>
+          <div className="widget" style={{marginBottom:16}}>
+            <div className="widget-title">Account Info</div>
+            <div style={{display:'flex',flexDirection:'column',gap:10}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                <span style={{fontSize:13,color:'var(--muted)'}}>Username</span>
+                <span style={{fontSize:14,fontWeight:600}}>{cu.username}</span>
+              </div>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                <span style={{fontSize:13,color:'var(--muted)'}}>Password</span>
+                <span style={{fontSize:14,fontWeight:600,letterSpacing:2}}>••••••••</span>
+              </div>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                <span style={{fontSize:13,color:'var(--muted)'}}>Role</span>
+                <span style={{fontSize:14,fontWeight:600}}>{cu.isAdmin?'Admin':'Member'}</span>
+              </div>
+            </div>
+            <button className="btn btn-sm btn-outline" style={{marginTop:16,width:'100%'}} onClick={()=>{setEditing(true);setNewUn(cu.username);setNewPw('');setNewPw2('');setEditErr('');}}>Edit Account</button>
+          </div>
+          {!cu.isAdmin&&<div className="widget" style={{borderColor:'var(--danger)22'}}>
+            <div className="widget-title" style={{color:'var(--danger)'}}>Danger Zone</div>
+            <div style={{fontSize:13,color:'var(--muted)',marginBottom:12}}>Permanently delete your account and all your reviews. This cannot be undone.</div>
+            <button className="btn btn-sm btn-danger" style={{width:'100%'}} onClick={()=>setConfirm('delete')}>Delete My Account</button>
+          </div>}
+        </>:<>
+          <div className="widget">
+            <div className="widget-title">Edit Account</div>
+            <div className="form-group"><label className="form-label">New Username</label><input className="form-input" value={newUn} onChange={e=>setNewUn(e.target.value)}/></div>
+            <div className="form-group"><label className="form-label">New Password <span style={{textTransform:'none',letterSpacing:0,fontWeight:400,color:'var(--muted)'}}>leave blank to keep current</span></label><input className="form-input" type="password" placeholder="••••••••" value={newPw} onChange={e=>setNewPw(e.target.value)}/></div>
+            {newPw&&<div className="form-group"><label className="form-label">Confirm Password</label><input className="form-input" type="password" placeholder="••••••••" value={newPw2} onChange={e=>setNewPw2(e.target.value)}/></div>}
+            {editErr&&<div className="form-error" style={{marginBottom:10}}>{editErr}</div>}
+            <div style={{display:'flex',gap:10}}>
+              <button className="btn btn-sm btn-ghost" onClick={()=>setEditing(false)}>Cancel</button>
+              <button className="btn btn-sm btn-primary" onClick={saveEdit}>Save Changes</button>
+            </div>
+          </div>
+        </>}
+      </div>
+    </>}
+  </section>
+
+  {confirm==='delete'&&<ConfirmModal icon="💀" title="Delete Account" message="Are you absolutely sure? This will permanently delete your account and all your reviews. You cannot undo this." detail={cu.username} confirmLabel="Yes, delete my account" danger={true} onConfirm={doDeleteAccount} onCancel={()=>setConfirm(null)}/>}
+  </>;
+}
+
+/* ═══ HOME PAGE ═══ */
+function HomePage({games,cu,onOpenGame,onAddGame}){
+  const [ag,setAg]=useState('All');
+  const allG=['All',...Array.from(new Set(games.map(g=>g.genre).filter(Boolean)))];
+  const filtered=ag==='All'?games:games.filter(g=>g.genre===ag);
+  const topRated=[...games].map(g=>({...g,avg:parseFloat(avgRating(g.id)||0),rc:totalRevs(g.id)})).sort((a,b)=>b.avg-a.avg||b.rc-a.rc).slice(0,5);
+  const activity=_A.slice(0,8);
+  const revList=allRevs();
+  const totalR=Object.values(_R).flat().length;
+  return <>
+    <div className="hero">
+      <div className="hero-bg"/>
+      <div className="hero-content">
+        <div className="hero-eyebrow fade-up">Track · Rate · Discover</div>
+        <h1 className="hero-title fade-up fade-up-1">GAME<br/><em>BOXD</em></h1>
+        <p className="hero-sub fade-up fade-up-2">Log every game you play, rate and review them, and keep your gaming history in one place.</p>
+        <div className="hero-cta fade-up fade-up-3">
+          {cu?.isAdmin&&<button className="btn btn-md btn-primary" onClick={onAddGame}>+ Add a game</button>}
+          <button className="btn btn-md btn-outline" onClick={()=>document.getElementById('ga')?.scrollIntoView({behavior:'smooth'})}>Explore games</button>
+        </div>
+      </div>
+      <div className="hero-stats">
+        <div className="stat"><div className="stat-num">{games.length}</div><div className="stat-label">Games</div></div>
+        <div className="stat"><div className="stat-num">{totalR}</div><div className="stat-label">Reviews</div></div>
+        <div className="stat"><div className="stat-num">{_U.length}</div><div className="stat-label">Members</div></div>
+      </div>
+    </div>
+    {games.length>0&&<><section>
+      <div className="section-header"><div className="section-title">Recently Added</div></div>
+      <div className="featured-scroll">
+        {games.slice(0,10).map(g=><div key={g.id} className="feat-card" onClick={()=>onOpenGame(g)}>
+          <div className="feat-art">{g.coverDataUrl?<img src={g.coverDataUrl} alt={g.title}/>:<span className="feat-art-emoji">{g.emoji||'🎮'}</span>}<div className="feat-art-grad"/></div>
+          <div className="feat-body"><div className="feat-tag">{g.genre||'Game'}</div><div className="feat-title">{g.title}</div><div className="feat-meta">{g.year}{g.platform?' · '+g.platform:''} · ★ {avgRating(g.id)||'—'}</div></div>
+        </div>)}
+      </div>
+    </section><hr className="divider"/></>}
+    <section id="ga">
+      <div className="two-col">
+        <div>
+          <div className="section-header"><div className="section-title">All Games</div>{cu?.isAdmin&&<button className="btn btn-sm btn-primary" onClick={onAddGame} style={{fontSize:12}}>+ Add game</button>}</div>
+          {allG.length>1&&<div className="genre-chips" style={{marginBottom:18}}>{allG.map(g=><span key={g} className={'chip'+(ag===g?' active':'')} onClick={()=>setAg(g)}>{g}</span>)}</div>}
+          {games.length===0?<div style={{border:'2px dashed var(--border)',borderRadius:12,padding:'50px 20px',textAlign:'center'}}>
+            <div style={{fontSize:40,marginBottom:12,opacity:.3}}>🎮</div>
+            <div style={{fontSize:15,fontWeight:600,marginBottom:6}}>No games yet</div>
+            <div style={{fontSize:13,color:'var(--muted)',marginBottom:cu?.isAdmin?16:0}}>{cu?.isAdmin?'Add the first game to get started.':'The admin hasn\'t added any games yet.'}</div>
+            {cu?.isAdmin&&<button className="btn btn-sm btn-primary" onClick={onAddGame}>+ Add your first game</button>}
+          </div>:<div className="game-grid">
+            {filtered.map(g=><GameCard key={g.id} game={g} cu={cu} onOpen={onOpenGame}/>)}
+            {cu?.isAdmin&&<div className="add-game-card" onClick={onAddGame}><span style={{fontSize:28,opacity:.6}}>＋</span>Add game</div>}
+          </div>}
+          {filtered.length===0&&games.length>0&&<div style={{color:'var(--muted)',textAlign:'center',padding:'40px 0'}}>No games for this genre.</div>}
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:16}}>
+          {cu?<div className="widget">
+            <div className="widget-title">Your Profile</div>
+            <div className="profile-mini"><Av username={cu.username} size={46}/><div><div className="pmini-name">{cu.username}</div><div className="pmini-handle">{cu.isAdmin?'👑 Admin':'Member'}</div></div></div>
+            <div className="pstats">
+              <div><div className="pstat-num">{userGameCount(cu.username)}</div><div className="pstat-label">Reviewed</div></div>
+              <div><div className="pstat-num">{userRevCount(cu.username)}</div><div className="pstat-label">Reviews</div></div>
+              <div><div className="pstat-num">{_U.length}</div><div className="pstat-label">Members</div></div>
+            </div>
+          </div>:<div className="widget" style={{textAlign:'center'}}>
+            <div className="widget-title">Join Gameboxd</div>
+            <div style={{color:'var(--muted)',fontSize:13,marginBottom:14}}>Sign in to write reviews and track your gaming.</div>
+          </div>}
+          {topRated.length>0&&<div className="widget">
+            <div className="widget-title">Top Rated</div>
+            <div className="ranked-list">{topRated.map((g,i)=><div key={g.id} className="rank-item" onClick={()=>onOpenGame(g)}>
+              <div className="rank-num">{String(i+1).padStart(2,'0')}</div>
+              <div className="rank-thumb">{g.coverDataUrl?<img src={g.coverDataUrl} alt={g.title}/>:<span>{g.emoji||'🎮'}</span>}</div>
+              <div className="rank-info"><div className="rank-title">{g.title}</div><div className="rank-sub">{g.rc} review{g.rc!==1?'s':''}</div></div>
+              <div className="rank-rating">{g.avg>0?'★'+g.avg:'—'}</div>
+            </div>)}</div>
+          </div>}
+        </div>
+      </div>
+    </section>
+    <hr className="divider"/>
+    <section>
+      <div className="two-col">
+        <div>
+          <div className="section-header"><div className="section-title">Recent Activity</div></div>
+          <div className="activity-feed">
+            {activity.length===0?<div className="empty-feed">No activity yet. Reviews and sign-ups appear here.</div>
+            :activity.map(a=><div key={a.id} className="act-item">
+              <Av username={a.username} size={32}/>
+              {a.type==='review'&&<><div className="act-thumb">{a.gameCover?<img src={a.gameCover} alt={a.gameTitle}/>:<span style={{opacity:.5}}>{a.gameEmoji||'🎮'}</span>}</div>
+              <div style={{flex:1}}><div className="act-text"><strong>{a.username}</strong> reviewed <span className="act-game">{a.gameTitle}</span>{a.rating>0&&<span style={{color:'var(--star)',marginLeft:6}}>{'★'.repeat(Math.floor(a.rating))}{a.rating%1?'½':''}</span>}</div><div className="act-time">{ago(a.ts)}</div></div></>}
+              {a.type==='join'&&<div style={{flex:1}}><div className="act-text"><strong>{a.username}</strong> joined Gameboxd 🎮</div><div className="act-time">{ago(a.ts)}</div></div>}
+            </div>)}
+          </div>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:14}}>
+          <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:20,letterSpacing:1.5}}>Recent Reviews</div>
+          {revList.length===0?<div className="empty-state"><div className="empty-icon">📝</div><div className="empty-title">No reviews yet</div><div className="empty-sub">Sign in and be the first to review</div></div>
+          :revList.slice(0,4).map(r=><div key={r.id} className="review-card" onClick={()=>onOpenGame(r.game)}>
+            <div className="rev-thumb">{r.game.coverDataUrl?<img src={r.game.coverDataUrl} alt={r.game.title}/>:<span style={{opacity:.65}}>{r.game.emoji||'🎮'}</span>}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:'flex',alignItems:'baseline',gap:4,flexWrap:'wrap'}}><span className="rev-game">{r.game.title}</span><span className="rev-year">{r.game.year}</span></div>
+              <div className="rev-author"><Av username={r.username} size={20}/><span className="rev-username">{r.username}</span>{r.rating>0&&<Stars rating={r.rating} size={10}/>}</div>
+              <div className="rev-text">{r.text}</div>
+            </div>
+          </div>)}
+        </div>
+      </div>
+    </section>
+  </>;
+}
+
+/* ═══ GAMES PAGE ═══ */
+function GamesPage({games,cu,onOpenGame,onAddGame,onRefresh}){
+  const [ag,setAg]=useState('All');
+  const [search,setSearch]=useState('');
+  const [yr,setYr]=useState('');
+  const [pl,setPl]=useState('');
+  const allG=['All',...Array.from(new Set(games.map(g=>g.genre).filter(Boolean)))];
+  const allYears=[...new Set(games.map(g=>g.year).filter(Boolean))].sort((a,b)=>b-a);
+  const allPl=[...new Set(games.map(g=>g.platform).filter(Boolean))];
+  const revList=allRevs();
+  let filtered=games;
+  if(ag!=='All')filtered=filtered.filter(g=>g.genre===ag);
+  if(yr)filtered=filtered.filter(g=>String(g.year)===yr);
+  if(pl)filtered=filtered.filter(g=>g.platform===pl);
+  if(search.trim())filtered=filtered.filter(g=>g.title.toLowerCase().includes(search.toLowerCase()));
+  return <>
+    <div className="browse-bar">
+      <span className="browse-label">Filter</span>
+      <select className="browse-select" value={yr} onChange={e=>setYr(e.target.value)}><option value="">Year</option>{allYears.map(y=><option key={y}>{y}</option>)}</select>
+      <select className="browse-select" value={pl} onChange={e=>setPl(e.target.value)}><option value="">Platform</option>{allPl.map(p=><option key={p}>{p}</option>)}</select>
+      <div style={{display:'flex',alignItems:'center',gap:8,background:'var(--surface2)',border:'1px solid var(--border)',borderRadius:7,padding:'6px 12px',marginLeft:'auto'}}>
+        <span style={{color:'var(--muted)',fontSize:13}}>🔍</span>
+        <input style={{background:'none',border:'none',color:'var(--text)',fontFamily:'inherit',fontSize:13,width:155,outline:'none'}} placeholder="Search…" value={search} onChange={e=>setSearch(e.target.value)}/>
+      </div>
+    </div>
+    {games.length>=4&&<section>
+      <div className="section-header"><div className="section-title">Recently Added</div></div>
+      <div className="films-big-grid">{games.slice(0,4).map(g=><div key={g.id} className="films-big-card" onClick={()=>onOpenGame(g)}>
+        <div className="films-big-art">{g.coverDataUrl?<img src={g.coverDataUrl} alt={g.title}/>:<span style={{opacity:.25}}>{g.emoji||'🎮'}</span>}<div className="films-big-grad"/>
+        <div className="films-big-info"><div className="films-big-title">{g.title}</div><div className="films-big-meta">{g.year}{g.genre?' · '+g.genre:''}</div><div className="films-big-stats"><span>★ {avgRating(g.id)||'—'}</span><span>📝 {totalRevs(g.id)}</span></div></div></div>
+      </div>)}</div>
+    </section>}
+    {revList.length>0&&<section style={{paddingTop:0}}>
+      <div className="section-header"><div className="section-title">Just Reviewed</div><span style={{fontSize:12,color:'var(--muted)'}}>{revList.length} total</span></div>
+      <div className="mini-strip">{revList.slice(0,24).map((r,i)=><div key={i} className="mini-card" onClick={()=>onOpenGame(r.game)}><div className="mini-art">{r.game.coverDataUrl?<img src={r.game.coverDataUrl} alt={r.game.title}/>:<span style={{opacity:.5}}>{r.game.emoji||'🎮'}</span>}</div></div>)}</div>
+    </section>}
+    {revList.length>0&&<><hr className="divider"/>
+    <section>
+      <div className="two-col">
+        <div><div className="section-header"><div className="section-title">Popular Reviews</div></div>
+        <div style={{display:'flex',flexDirection:'column',gap:10}}>
+          {revList.slice(0,5).map(r=><div key={r.id} className="review-card" onClick={()=>onOpenGame(r.game)}>
+            <div className="rev-thumb">{r.game.coverDataUrl?<img src={r.game.coverDataUrl} alt={r.game.title}/>:<span style={{opacity:.65}}>{r.game.emoji||'🎮'}</span>}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:'flex',alignItems:'baseline',gap:4}}><span className="rev-game">{r.game.title}</span><span className="rev-year">{r.game.year}</span></div>
+              <div className="rev-author"><Av username={r.username} size={20}/><span className="rev-username">{r.username}</span>{r.rating>0&&<Stars rating={r.rating} size={10}/>}</div>
+              <div className="rev-text">{r.text}</div>
+            </div>
+          </div>)}
+        </div></div>
+        <div>{cu?.isAdmin&&<div className="widget"><div className="widget-title">Admin</div><button className="btn btn-sm btn-primary" style={{width:'100%'}} onClick={onAddGame}>+ Add a game</button></div>}</div>
+      </div>
+    </section><hr className="divider"/></>}
+    <section>
+      <div className="section-header"><div className="section-title">All Games</div>{cu?.isAdmin&&<button className="btn btn-sm btn-primary" onClick={onAddGame} style={{fontSize:12}}>+ Add</button>}</div>
+      <div className="genre-chips" style={{marginBottom:18}}>{allG.map(g=><span key={g} className={'chip'+(ag===g?' active':'')} onClick={()=>setAg(g)}>{g}</span>)}</div>
+      {filtered.length===0?<div className="empty-state"><div className="empty-icon">{games.length===0?'🎮':'🔍'}</div><div className="empty-title">{games.length===0?'No games yet':'No matches'}</div><div className="empty-sub">{games.length===0?(cu?.isAdmin?'Add the first game!':'No games added yet'):'Try different filters'}</div>{cu?.isAdmin&&games.length===0&&<button className="btn btn-sm btn-primary" style={{marginTop:14}} onClick={onAddGame}>+ Add a game</button>}</div>
+      :<div className="game-grid">{filtered.map(g=><GameCard key={g.id} game={g} cu={cu} onOpen={onOpenGame}/>)}{cu?.isAdmin&&<div className="add-game-card" onClick={onAddGame}><span style={{fontSize:28,opacity:.6}}>＋</span>Add game</div>}</div>}
+    </section>
+  </>;
+}
+
+/* ═══ MEMBERS PAGE ═══ */
+function MembersPage({cu,onRefresh}){
+  const [confirm,setConfirm]=useState(null);
+  const users=getUsers();
+  const featured=users.filter(u=>u.isAdmin).concat(users.filter(u=>!u.isAdmin)).slice(0,10);
+  const rest=users.slice(10);
+
+  const doDeleteUser=(un)=>{
+    deleteUser(un);
+    onRefresh();
+    setConfirm(null);
+  };
+
+  return <>
+    <div className="page-banner">
+      <div className="page-banner-title">Gamers &amp; critics.</div>
+      <div className="page-banner-sub">Everyone playing, reviewing, and discovering games on Gameboxd.</div>
+    </div>
+    <section>
+      <div className="section-header"><div className="section-title">All Members</div><span style={{fontSize:12,color:'var(--muted)'}}>{users.length} total</span></div>
+      {users.length===0?<div className="empty-state"><div className="empty-icon">👥</div><div className="empty-title">No members yet</div><div className="empty-sub">Create an account to be first</div></div>
+      :<div className="mem-feat-grid">
+        {featured.map(u=><div key={u.username} className="mem-card">
+          <div className="mem-av-wrap"><Av username={u.username} size={80} style={{margin:'0 auto'}}/></div>
+          <div className="mem-name">{u.username}</div>
+          <div className="mem-stats">{userGameCount(u.username)} reviewed · {userRevCount(u.username)} reviews</div>
+          {u.isAdmin&&<div className="mem-badge">Admin</div>}
+          {cu?.isAdmin&&!u.isAdmin&&<div style={{marginTop:6}}><button className="btn btn-sm btn-danger" style={{fontSize:11,padding:'3px 10px'}} onClick={()=>setConfirm({type:'user',username:u.username})}>Delete</button></div>}
+        </div>)}
+      </div>}
+    </section>
+    {rest.length>0&&<><hr className="divider"/><section>
+      <div className="section-header"><div className="section-title">More Members</div></div>
+      <div className="mlt">{rest.map(u=><div key={u.username} className="mlt-row">
+        <Av username={u.username} size={36}/>
+        <div style={{flex:1}}><div className="mlt-name">{u.username}</div><div className="mlt-sub">{userRevCount(u.username)} reviews</div></div>
+        <div className="mlt-meta">{userGameCount(u.username)} games</div>
+        {cu?.isAdmin&&!u.isAdmin&&<button className="btn btn-sm btn-danger" style={{fontSize:11,padding:'3px 10px'}} onClick={()=>setConfirm({type:'user',username:u.username})}>Delete</button>}
+      </div>)}</div>
+    </section></>}
+    {/* Admin: all reviews panel */}
+    {cu?.isAdmin&&<><hr className="divider"/><section>
+      <div className="section-header"><div className="section-title">Admin — All Reviews</div><span style={{fontSize:12,color:'var(--muted)'}}>{allRevs().length} total</span></div>
+      {allRevs().length===0?<div className="empty-state"><div className="empty-icon">📝</div><div className="empty-title">No reviews yet</div></div>
+      :<div style={{display:'flex',flexDirection:'column',gap:8}}>
+        {allRevs().map(r=><div key={r.id} className="admin-rev-row">
+          <div style={{width:40,height:54,borderRadius:5,background:'var(--surface2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,overflow:'hidden',flexShrink:0}}>
+            {r.game.coverDataUrl?<img src={r.game.coverDataUrl} alt={r.game.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>:<span style={{opacity:.5}}>{r.game.emoji||'🎮'}</span>}
+          </div>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:3}}>
+              <span style={{fontSize:13,fontWeight:700}}>{r.game.title}</span>
+              <Av username={r.username} size={20}/>
+              <span style={{fontSize:12,fontWeight:600}}>{r.username}</span>
+              {r.rating>0&&<Stars rating={r.rating} size={11}/>}
+              <span style={{fontSize:11,color:'var(--muted)'}}>{ago(r.createdAt)}</span>
+            </div>
+            <div style={{fontSize:12,color:'var(--muted)',lineHeight:1.5}}>{r.text}</div>
+          </div>
+          <button className="btn btn-sm btn-danger" style={{fontSize:11,padding:'3px 10px',flexShrink:0}} onClick={()=>setConfirm({type:'review',rid:r.id,gid:r.game.id,rtext:r.text.slice(0,60)})}>Delete</button>
+        </div>)}
+      </div>}
+    </section></>}
+
+    {confirm?.type==='user'&&<ConfirmModal icon="👤" title="Delete Account" message={"Delete "+confirm.username+"'s account and all their reviews? This cannot be undone."} detail={confirm.username} confirmLabel="Delete Account" onConfirm={()=>doDeleteUser(confirm.username)} onCancel={()=>setConfirm(null)}/>}
+    {confirm?.type==='review'&&<ConfirmModal icon="🗑️" title="Delete Review" message="Permanently remove this review?" detail={'"'+confirm.rtext+(confirm.rtext.length>=60?'…':'')+'"'} confirmLabel="Delete Review" onConfirm={()=>{deleteReview(confirm.gid,confirm.rid);onRefresh();setConfirm(null);}} onCancel={()=>setConfirm(null)}/>}
+  </>;
+}
+
+/* ═══ LISTS PAGE ═══ */
+function ListsPage({games,onOpenGame}){
+  const byG={};for(const g of games){if(g.genre){if(!byG[g.genre])byG[g.genre]=[];byG[g.genre].push(g);}}
+  const gLists=Object.entries(byG).filter(([,gs])=>gs.length>=2).map(([genre,gs])=>({title:genre+' Games',games:gs}));
+  const top=[...games].map(g=>({...g,avg:parseFloat(avgRating(g.id)||0)})).filter(g=>g.avg>0).sort((a,b)=>b.avg-a.avg).slice(0,8);
+  const rec=[...games].sort((a,b)=>b.addedAt-a.addedAt).slice(0,8);
+  const empty=gLists.length===0&&top.length===0;
+  return <>
+    <div className="page-banner"><div className="page-banner-title">Game Collections</div><div className="page-banner-sub">Auto-generated lists from your library.</div></div>
+    {empty?<section><div className="empty-state"><div className="empty-icon">📋</div><div className="empty-title">No lists yet</div><div className="empty-sub">Add 2+ games in the same genre to see a genre list.</div></div></section>:<>
+      {top.length>0&&<section><div className="section-header"><div className="section-title">Top Rated</div></div><div className="game-grid">{top.map(g=><GameCard key={g.id} game={g} onOpen={onOpenGame}/>)}</div></section>}
+      {rec.length>0&&<><hr className="divider"/><section><div className="section-header"><div className="section-title">Recently Added</div></div><div className="game-grid">{rec.map(g=><GameCard key={g.id} game={g} onOpen={onOpenGame}/>)}</div></section></>}
+      {gLists.map(l=><React.Fragment key={l.title}><hr className="divider"/><section><div className="section-header"><div className="section-title">{l.title}</div><span style={{fontSize:12,color:'var(--muted)'}}>{l.games.length} games</span></div><div className="game-grid">{l.games.map(g=><GameCard key={g.id} game={g} onOpen={onOpenGame}/>)}</div></section></React.Fragment>)}
+    </>}
+  </>;
+}
+
+/* ═══ JOURNAL PAGE ═══ */
+function JournalPage(){return <div className="uc-wrap"><div className="uc-icon">🛠️</div><div className="uc-title">Under Construction</div><div className="uc-sub">The Journal is coming soon. Keep a personal game diary.</div><div className="uc-bar"><div className="uc-fill"/></div></div>;}
+
+/* ═══ APP ROOT ═══ */
+const TABS=['Home','Games','Lists','Members','Journal'];
+function App(){
+  const [tab,setTab]=useState('Home');
+  const [games,setGames]=useState(getGames());
+  const [cu,setCu]=useState(()=>{try{const s=sessionStorage.getItem('gbx_sess');return s?JSON.parse(s):null;}catch{return null;}});
+  const [showAuth,setShowAuth]=useState(false);
+  const [showAdd,setShowAdd]=useState(false);
+  const [detail,setDetail]=useState(null);
+  const [searchQ,setSearchQ]=useState('');
+  const [searchR,setSearchR]=useState([]);
+  const [showS,setShowS]=useState(false);
+  const [showUM,setShowUM]=useState(false);
+  const [showProfile,setShowProfile]=useState(false);
+  const umRef=useRef(null);
+
+  const refresh=()=>setGames(getGames());
+
+  const auth=(u)=>{setCu(u);try{sessionStorage.setItem('gbx_sess',JSON.stringify(u));}catch{}};
+  const logout=()=>{setCu(null);try{sessionStorage.removeItem('gbx_sess');}catch{};setShowUM(false);setShowProfile(false);};
+
+  const handleUpdateUser=(newUser)=>{
+    setCu(newUser);
+    try{sessionStorage.setItem('gbx_sess',JSON.stringify(newUser));}catch{}
+    refresh();
+  };
+  const handleDeleteUser=()=>{
+    logout();
+    setShowProfile(false);
+    refresh();
+  };
+
+  const doSearch=(q)=>{setSearchQ(q);if(!q.trim()){setSearchR([]);setShowS(false);return;}const r=getGames().filter(g=>g.title.toLowerCase().includes(q.toLowerCase())).slice(0,6);setSearchR(r);setShowS(true);};
+  const openGame=(g)=>{setDetail(g);setShowS(false);setSearchQ('');setShowUM(false);};
+
+  useEffect(()=>{const h=(e)=>{if(umRef.current&&!umRef.current.contains(e.target))setShowUM(false);};document.addEventListener('mousedown',h);return()=>document.removeEventListener('mousedown',h);},[]);
+
+  const renderPage=()=>{
+    if(showProfile&&cu)return <ProfilePage cu={cu} onUpdateUser={handleUpdateUser} onDeleteUser={handleDeleteUser} onOpenGame={(g)=>{setShowProfile(false);openGame(g);}}/>;
+    switch(tab){
+      case 'Games':return <GamesPage games={games} cu={cu} onOpenGame={openGame} onAddGame={()=>setShowAdd(true)} onRefresh={refresh}/>;
+      case 'Lists':return <ListsPage games={games} onOpenGame={openGame}/>;
+      case 'Members':return <MembersPage cu={cu} onRefresh={refresh}/>;
+      case 'Journal':return <JournalPage/>;
+      default:return <HomePage games={games} cu={cu} onOpenGame={openGame} onAddGame={()=>setShowAdd(true)}/>;
+    }
+  };
+
+  const c=cu?aColor(cu.username):null;
+  return <>
+    <nav>
+      <div className="nav-logo" onClick={()=>{setTab('Home');setShowProfile(false);}}>GAME<span>BOXD</span></div>
+      <div className="nav-links">{TABS.map(t=><span key={t} className={'nav-link'+(tab===t&&!showProfile?' active':'')} onClick={()=>{setTab(t);setShowProfile(false);}}>{t}</span>)}</div>
+      <div className="nav-right">
+        <div className="search-wrap">
+          <div className="search-bar">
+            <span style={{color:'var(--muted)',fontSize:13}}>🔍</span>
+            <input placeholder="Search games…" value={searchQ} onChange={e=>doSearch(e.target.value)} onBlur={()=>setTimeout(()=>setShowS(false),160)}/>
+          </div>
+          {showS&&<div className="search-dropdown">
+            {searchR.length===0?<div style={{padding:'12px 14px',fontSize:13,color:'var(--muted)'}}>No results</div>
+            :searchR.map(g=><div key={g.id} className="search-item" onMouseDown={()=>openGame(g)}>
+              <div className="s-thumb">{g.coverDataUrl?<img src={g.coverDataUrl} alt={g.title}/>:<span style={{opacity:.5}}>{g.emoji||'🎮'}</span>}</div>
+              <div><div style={{fontSize:13,fontWeight:600}}>{g.title}</div><div style={{fontSize:11,color:'var(--muted)'}}>{g.year}{g.genre?' · '+g.genre:''}</div></div>
+            </div>)}
+          </div>}
+        </div>
+        {!cu?<>
+          <button className="btn btn-sm btn-ghost" onClick={()=>setShowAuth(true)}>Sign in</button>
+          <button className="btn btn-sm btn-primary" onClick={()=>setShowAuth(true)}>Create account</button>
+        </>:<div style={{position:'relative'}} ref={umRef}>
+          <div className="av-nav" style={{background:c+'2a',border:'2px solid '+c,color:c,outline:showProfile?'2px solid '+c:''}} onClick={()=>setShowUM(v=>!v)}>{ini(cu.username)}</div>
+          {showUM&&<div className="user-menu">
+            <div style={{padding:'10px 16px 8px',borderBottom:'1px solid var(--border)'}}><div style={{fontSize:13,fontWeight:700}}>{cu.username}</div><div style={{fontSize:11,color:'var(--muted)'}}>{cu.isAdmin?'Admin':'Member'}</div></div>
+            <div className="user-menu-item" onClick={()=>{setShowProfile(true);setShowUM(false);}}>👤 My Profile</div>
+            {cu.isAdmin&&<div className="user-menu-item" onClick={()=>{setShowAdd(true);setShowUM(false);}}>＋ Add game</div>}
+            <div className="user-menu-item danger" onClick={logout}>↩ Sign out</div>
+          </div>}
+        </div>}
+      </div>
+    </nav>
+    {renderPage()}
+    <footer><div className="footer-logo">GAMEBOXD</div><div className="footer-copy">© 2026 Gameboxd</div></footer>
+    {showAuth&&<AuthModal onClose={()=>setShowAuth(false)} onAuth={auth}/>}
+    {showAdd&&cu?.isAdmin&&<AddGameModal onClose={()=>setShowAdd(false)} onAdded={()=>refresh()}/>}
+    {detail&&<GameDetailModal game={detail} cu={cu} onClose={()=>setDetail(null)} onDeleted={()=>{refresh();setDetail(null);}} onRefresh={refresh}/>}
+  </>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
